@@ -35,16 +35,16 @@ export function Newsletter() {
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 py-16 sm:px-10 lg:grid-cols-3 lg:gap-12 lg:px-16">
         {/* Left — message */}
         <div>
-          <p className="text-[11px] uppercase tracking-[0.24em] text-gold-soft">
+          <p className="text-[13px] uppercase tracking-[0.24em] text-gold-soft">
             Be part of something
           </p>
-          <p className="mt-2 font-serif text-3xl font-medium text-gold-metal sm:text-4xl">
+          <p className="mt-2 font-serif text-4xl font-medium text-gold-metal sm:text-5xl">
             Bigger
           </p>
         </div>
 
         {/* Center — description */}
-        <p className="max-w-sm text-[13px] leading-relaxed text-gray">
+        <p className="max-w-sm text-[15px] leading-relaxed text-gray sm:text-base">
           Únete a la lista exclusiva y sé el primero en saber cuando la edición
           regrese (si alguna vez lo hace).
         </p>
@@ -64,12 +64,12 @@ export function Newsletter() {
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="Your email"
                   aria-label="Email address"
-                  className="h-11 w-full border border-goldline bg-black px-4 text-sm text-gray placeholder:text-gray-soft focus:border-gold focus:outline-none"
+                  className="h-11 w-full border border-goldline bg-black px-4 text-base text-gray placeholder:text-gray-soft focus:border-gold focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="btn btn-solid h-11 w-[92px] shrink-0 justify-center gap-2 px-0 text-[11px]"
+                  className="btn btn-solid h-11 w-[92px] shrink-0 justify-center gap-2 px-0 text-[12px]"
                 >
                   {status === "loading" ? (
                     <Loader2 size={15} className="animate-spin" />

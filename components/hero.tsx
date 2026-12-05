@@ -21,7 +21,7 @@ export function Hero() {
       <div className="relative mx-auto grid min-h-[calc(100vh-80px)] max-w-[1440px] items-center gap-10 px-6 py-16 sm:px-10 lg:grid-cols-[44%_56%] lg:gap-4 lg:px-16">
         {/* Left — copy */}
         <Reveal className="relative z-10">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-gold-dim">
+          <p className="text-[12px] uppercase tracking-[0.24em] text-gold-dim sm:text-[13px]">
             Born to leave a legacy
           </p>
           <span className="mt-3 block h-px w-7 bg-gold" />
@@ -30,7 +30,7 @@ export function Hero() {
             CYDEON
           </h1>
 
-          <p className="mt-6 font-serif text-lg leading-snug text-cream sm:text-xl">
+          <p className="mt-6 font-serif text-xl leading-snug text-cream sm:text-2xl">
             The legend is not created,
             <br />
             it&apos;s remembered.
@@ -43,7 +43,7 @@ export function Hero() {
             <span className="h-px w-14 bg-goldline" />
           </div>
 
-          <p className="mt-8 text-[11px] uppercase leading-[1.8] tracking-[0.2em] text-gray">
+          <p className="mt-8 text-[12px] uppercase leading-[1.8] tracking-[0.2em] text-gray sm:text-[13px]">
             The first edition has arrived
             <br />
             100 limited edition caps
@@ -51,7 +51,7 @@ export function Hero() {
 
           <a
             href="#access"
-            className="btn btn-ghost mt-9 h-11 w-[188px] px-6 text-[11px]"
+            className="btn btn-ghost mt-9 h-11 w-[188px] px-6 text-[12px]"
           >
             Join the Legacy
             <ArrowRight size={15} strokeWidth={1.5} />

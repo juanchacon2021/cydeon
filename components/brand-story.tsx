@@ -11,22 +11,22 @@ export function BrandStory() {
           {/* Editorial */}
           <div className="px-6 py-16 sm:px-10 lg:px-16 lg:pr-10 lg:py-24">
             <Reveal>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-gold-soft">
+              <p className="text-[12px] uppercase tracking-[0.2em] text-gold-soft sm:text-[13px]">
                 Our Story
               </p>
-              <h2 className="mt-4 font-serif text-3xl font-medium leading-[1.15] text-cream sm:text-4xl">
+              <h2 className="mt-4 font-serif text-4xl font-medium leading-[1.15] text-cream sm:text-5xl lg:text-[54px]">
                 Not just a brand.
                 <br />
                 It&apos;s a <span className="text-gold-metal">legacy.</span>
               </h2>
-              <p className="mt-6 max-w-[320px] text-[13px] leading-relaxed text-gray">
+              <p className="mt-6 max-w-[360px] text-[15px] leading-relaxed text-gray sm:text-base">
                 CYDEON nace para quienes no siguen caminos, los crean. Cada
                 pieza representa disciplina, ambición y la mentalidad de dejar
                 huella en todo lo que hacemos.
               </p>
               <a
                 href="#legacy"
-                className="btn btn-ghost mt-8 h-9 w-[190px] px-5 text-[10px]"
+                className="btn btn-ghost mt-8 h-10 w-[210px] px-5 text-[12px]"
               >
                 Discover our story
                 <ArrowRight size={14} strokeWidth={1.5} />

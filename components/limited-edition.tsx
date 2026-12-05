@@ -23,20 +23,20 @@ export function LimitedEdition() {
       <div className="relative mx-auto grid max-w-[1440px] items-center gap-12 px-6 py-16 sm:px-10 lg:grid-cols-2 lg:px-16">
         {/* Launch info */}
         <Reveal>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold-soft">
+          <p className="text-[12px] uppercase tracking-[0.2em] text-gold-soft sm:text-[13px]">
             First Launch
           </p>
-          <h2 className="mt-4 font-serif text-4xl font-medium leading-[1.1] text-cream sm:text-5xl">
+          <h2 className="mt-4 font-serif text-5xl font-medium leading-[1.1] text-cream sm:text-6xl lg:text-[64px]">
             100 limited
             <br />
             edition caps
           </h2>
-          <p className="mt-5 text-[11px] uppercase tracking-[0.16em] text-gold-soft">
+          <p className="mt-5 text-[13px] uppercase tracking-[0.16em] text-gold-soft sm:text-[14px]">
             Once it&apos;s gone, it&apos;s gone forever.
           </p>
           <a
             href="#access"
-            className="btn btn-ghost mt-7 h-9 w-[140px] px-5 text-[10px]"
+            className="btn btn-ghost mt-7 h-10 w-[150px] px-5 text-[12px]"
           >
             Learn more
             <ArrowRight size={14} strokeWidth={1.5} />
@@ -45,14 +45,14 @@ export function LimitedEdition() {
 
         {/* Counter plaque */}
         <Reveal delay={120} className="lg:justify-self-end">
-          <div className="relative w-full max-w-[300px] border border-goldline bg-black/60 px-8 py-8 text-center backdrop-blur-sm">
-            <p className="text-[10px] uppercase tracking-[0.24em] text-gold-soft">
+          <div className="relative w-full max-w-[500px] border border-goldline bg-black/60 px-8 py-8 text-center backdrop-blur-sm">
+            <p className="text-[12px] uppercase tracking-[0.24em] text-gold-soft">
               Available
             </p>
-            <p className="mt-3 font-serif text-4xl font-medium tracking-[0.08em] text-gold-metal sm:text-5xl">
+            <p className="mt-3 font-serif text-5xl font-medium tracking-[0.08em] text-gold-metal sm:text-6xl">
               {AVAILABLE_UNITS} / {TOTAL_UNITS}
             </p>
-            <p className="mt-3 text-[10px] uppercase tracking-[0.24em] text-gold-soft">
+            <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-gold-soft">
               Units worldwide
             </p>
 
