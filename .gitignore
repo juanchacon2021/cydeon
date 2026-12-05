@@ -40,5 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# runtime order data (local demo store)
-/data
+# prisma / local database
+/prisma/*.db
+/prisma/*.db-journal
+
+# env (keep the example)
+.env*
+!.env.example

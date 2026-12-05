@@ -1,0 +1,33 @@
+// CYDEON — Prisma schema (SQLite for local dev, swap to Postgres in production
+// by changing the `provider` and `DATABASE_URL`).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  number        Int // first assigned number of the piece (e.g. 28 -> "028/100")
+  quantity      Int      @default(1)
+  name          String
+  email         String
+  country       String
+  address       String
+  city          String
+  postalCode    String
+  paymentMethod String
+  status        String   @default("reserved")
+  amountUsd     Int
+  createdAt     DateTime @default(now())
+}

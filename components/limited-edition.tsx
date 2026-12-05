@@ -1,11 +1,24 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "./reveal";
-import { CountUp } from "./count-up";
+import { InventoryCounter } from "./inventory-counter";
 
-// Single source of truth for the counter — update these values to change it.
-const TOTAL_UNITS = 100;
-const AVAILABLE_UNITS = 100;
+function CounterFallback() {
+  return (
+    <div className="relative w-full max-w-[500px] border border-goldline bg-black/60 px-8 py-8 text-center backdrop-blur-sm">
+      <p className="text-[12px] uppercase tracking-[0.24em] text-gold-soft">
+        Available
+      </p>
+      <p className="mt-3 font-serif text-5xl font-medium text-gold-metal/50 sm:text-6xl">
+        — / 100
+      </p>
+      <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-gold-soft">
+        Units worldwide
+      </p>
+    </div>
+  );
+}
 
 export function LimitedEdition() {
   return (
@@ -36,7 +49,7 @@ export function LimitedEdition() {
             Once it&apos;s gone, it&apos;s gone forever.
           </p>
           <a
-            href="#access"
+            href="/checkout"
             className="btn btn-ghost mt-7 h-10 w-[150px] px-5 text-[12px]"
           >
             Learn more
@@ -44,23 +57,12 @@ export function LimitedEdition() {
           </a>
         </Reveal>
 
-        {/* Counter plaque */}
-        <Reveal delay={120} className="lg:justify-self-end">
-          <div className="relative w-full max-w-[500px] border border-goldline bg-black/60 px-8 py-8 text-center backdrop-blur-sm">
-            <p className="text-[12px] uppercase tracking-[0.24em] text-gold-soft">
-              Available
-            </p>
-            <p className="mt-3 font-serif text-5xl font-medium tracking-[0.08em] text-gold-metal sm:text-6xl">
-              <CountUp to={AVAILABLE_UNITS} /> / {TOTAL_UNITS}
-            </p>
-            <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-gold-soft">
-              Units worldwide
-            </p>
-
-            {/* Luminous reflection below the plaque */}
-            <div className="absolute -bottom-2 left-1/2 h-6 w-4/5 -translate-x-1/2 rounded-full bg-gold/20 blur-md" />
-          </div>
-        </Reveal>
+        {/* Live counter plaque */}
+        <div className="lg:justify-self-end">
+          <Suspense fallback={<CounterFallback />}>
+            <InventoryCounter />
+          </Suspense>
+        </div>
       </div>
     </section>
   );

@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { CheckoutForm } from "@/components/checkout-form";
+import { getInventory } from "@/lib/orders";
+
+export const metadata: Metadata = {
+  title: "Checkout — CYDEON",
+};
+
+function CheckoutFallback() {
+  return (
+    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6">
+      <p className="font-serif text-lg tracking-[0.2em] text-gray">
+        Preparing checkout…
+      </p>
+    </div>
+  );
+}
+
+async function Checkout() {
+  const inventory = await getInventory();
+
+  return (
+    <CheckoutForm
+      remaining={inventory.remaining}
+      soldOut={inventory.soldOut}
+    />
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<CheckoutFallback />}>
+      <Checkout />
+    </Suspense>
+  );
+}

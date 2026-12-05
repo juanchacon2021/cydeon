@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CapVisual } from "./cap-visual";
 import { GoldParticles } from "./particles";
@@ -75,13 +76,13 @@ export function Catalog() {
               </span>
             </div>
 
-            <a
-              href="#access"
+            <Link
+              href="/checkout"
               className="btn btn-ghost mt-9 h-11 w-[200px] px-6 text-[11px]"
             >
               Reserve yours
               <ArrowRight size={15} strokeWidth={1.5} />
-            </a>
+            </Link>
           </Reveal>
         </div>
       </div>
