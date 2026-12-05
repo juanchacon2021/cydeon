@@ -1,26 +1,158 @@
 @import "tailwindcss";
 
+@theme {
+  /* Palette — CYDEON luxury identity */
+  --color-black: #030303;
+  --color-ink: #080807;
+  --color-surface: #0d0c0a;
+  --color-gold: #c9a15b;
+  --color-gold-light: #e5c47d;
+  --color-gold-dark: #80602e;
+  --color-gold-soft: #a88b5a;
+  --color-gold-dim: #bca477;
+  --color-cream: #e8e5df;
+  --color-mist: #d5d0c7;
+  --color-gray: #aaa49a;
+  --color-gray-soft: #777168;
+  --color-goldline: rgba(201, 161, 91, 0.32);
+  --color-goldhair: rgba(201, 161, 91, 0.16);
+
+  /* Typography */
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-inter);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-black);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-black);
+}
+
+/* Metallic gold text / fill */
+.text-gold-metal {
+  background: linear-gradient(
+    110deg,
+    #80602e 0%,
+    #d9b66f 45%,
+    #f0d393 65%,
+    #92703b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gold-metal {
+  background: linear-gradient(
+    110deg,
+    #80602e 0%,
+    #d9b66f 45%,
+    #f0d393 65%,
+    #92703b 100%
+  );
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background-color 0.25s ease,
+    filter 0.25s ease;
+}
+
+.btn-ghost {
+  border: 1px solid rgba(201, 161, 91, 0.32);
+  background: transparent;
+  color: #e5c47d;
+}
+
+.btn-ghost:hover {
+  border-color: #c9a15b;
+  color: #f0d393;
+}
+
+.btn-solid {
+  border: 1px solid transparent;
+  background: linear-gradient(
+    110deg,
+    #80602e 0%,
+    #d9b66f 45%,
+    #f0d393 65%,
+    #92703b 100%
+  );
+  color: #030303;
+}
+
+.btn-solid:hover {
+  filter: brightness(1.08);
+}
+
+/* Scroll-reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .btn {
+    transition: none;
+  }
+}
+
+/* Thin theme scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-black);
+}
+::-webkit-scrollbar-thumb {
+  background: #1b1812;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-dark);
 }
