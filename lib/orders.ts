@@ -20,6 +20,7 @@ export type NewOrderInput = {
   postalCode: string;
   paymentMethod: string;
   quantity: number;
+  userId?: string;
 };
 
 export async function getInventory(): Promise<Inventory> {
@@ -64,6 +65,7 @@ export async function createOrder(input: NewOrderInput) {
       paymentMethod: input.paymentMethod,
       status: "reserved",
       amountUsd: input.quantity * PRODUCT.priceUsd,
+      userId: input.userId ?? null,
     },
   });
 }
@@ -74,4 +76,11 @@ export async function getOrderById(id: string) {
 
 export async function getOrders() {
   return db.order.findMany({ orderBy: { createdAt: "desc" } });
+}
+
+export async function getOrdersByUser(userId: string) {
+  return db.order.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+  });
 }

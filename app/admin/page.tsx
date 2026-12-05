@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { isAuthenticated } from "@/lib/auth";
+import { isAdmin } from "@/lib/auth";
 import { AdminLogin } from "@/components/admin-login";
 import { AdminDashboard } from "@/components/admin-dashboard";
 
@@ -18,7 +18,7 @@ function AdminFallback() {
 }
 
 async function AdminGate() {
-  const authed = await isAuthenticated();
+  const authed = await isAdmin();
   return authed ? <AdminDashboard /> : <AdminLogin />;
 }
 

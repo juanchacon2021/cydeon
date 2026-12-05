@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { LogOut, Menu, ShoppingBag, User, X } from "lucide-react";
 import { PhoenixLogo } from "./phoenix-logo";
 
 const NAV = [
@@ -13,16 +14,36 @@ const NAV = [
 	{ label: "CONTACT", href: "#contact", active: false },
 ];
 
+type SessionUser = { name: string; email: string };
+
 export function SiteHeader() {
 	const [open, setOpen] = useState(false);
+	const [user, setUser] = useState<SessionUser | null>(null);
+
+	useEffect(() => {
+		let active = true;
+		fetch("/api/auth/session", { cache: "no-store" })
+			.then((res) => (res.ok ? res.json() : null))
+			.then((data) => {
+				if (active && data?.user) setUser(data.user);
+			})
+			.catch(() => {
+				// keep signed-out state on failure
+			});
+		return () => {
+			active = false;
+		};
+	}, []);
+
+	const firstName = user?.name?.split(" ")[0] ?? "";
 
 	return (
 		<header className="sticky top-0 z-50 border-b border-goldhair bg-black/95 backdrop-blur-sm">
 			<div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-6 px-6 sm:px-10 lg:px-16">
 				{/* Logo */}
-				<a href="#home" aria-label="CYDEON — home" className="shrink-0">
+				<Link href="/" aria-label="CYDEON — home" className="shrink-0">
 					<PhoenixLogo width={64} height={64} priority />
-				</a>
+				</Link>
 
 				{/* Desktop nav */}
 				<nav className="hidden items-center gap-8 lg:flex xl:gap-9">
@@ -50,12 +71,44 @@ export function SiteHeader() {
 
 				{/* Actions */}
 				<div className="flex items-center gap-4 sm:gap-5">
-					<a
-						href="#access"
-						className="btn btn-ghost hidden h-9 px-5 text-[12px] md:inline-flex"
-					>
-						Join the Legacy
-					</a>
+					{user ? (
+						<>
+							<Link
+								href="/account"
+								className="hidden items-center gap-2 text-[12px] tracking-[0.1em] text-mist transition-colors hover:text-gold-light md:flex"
+							>
+								<User size={16} strokeWidth={1.4} />
+								<span>Hi, {firstName}</span>
+							</Link>
+							<form
+								action="/api/auth/logout"
+								method="POST"
+								className="hidden xl:block"
+							>
+								<button
+									type="submit"
+									className="btn btn-ghost h-9 px-5 text-[12px]"
+								>
+									Log out
+								</button>
+							</form>
+						</>
+					) : (
+						<>
+							<Link
+								href="/login"
+								className="hidden text-[12px] tracking-[0.1em] text-mist transition-colors hover:text-gold-light md:inline-flex"
+							>
+								Sign in
+							</Link>
+							<a
+								href="#access"
+								className="btn btn-ghost hidden h-9 px-5 text-[12px] xl:inline-flex"
+							>
+								Join the Legacy
+							</a>
+						</>
+					)}
 
 					<button
 						type="button"
@@ -97,13 +150,43 @@ export function SiteHeader() {
 								{item.label}
 							</a>
 						))}
-						<a
-							href="#access"
-							onClick={() => setOpen(false)}
-							className="btn btn-ghost h-10 justify-center px-5 text-[11px]"
-						>
-							Join the Legacy
-						</a>
+						{user ? (
+							<>
+								<Link
+									href="/account"
+									onClick={() => setOpen(false)}
+									className="text-sm tracking-[0.12em] text-mist"
+								>
+									My account
+								</Link>
+								<form action="/api/auth/logout" method="POST">
+									<button
+										type="submit"
+										className="btn btn-ghost h-10 w-full justify-center px-5 text-[11px]"
+									>
+										<LogOut size={15} strokeWidth={1.5} />
+										Log out
+									</button>
+								</form>
+							</>
+						) : (
+							<>
+								<Link
+									href="/login"
+									onClick={() => setOpen(false)}
+									className="text-sm tracking-[0.12em] text-mist"
+								>
+									Sign in
+								</Link>
+								<a
+									href="#access"
+									onClick={() => setOpen(false)}
+									className="btn btn-ghost h-10 justify-center px-5 text-[11px]"
+								>
+									Join the Legacy
+								</a>
+							</>
+						)}
 					</div>
 				</nav>
 			)}

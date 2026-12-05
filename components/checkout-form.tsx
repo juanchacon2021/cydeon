@@ -16,9 +16,16 @@ const labelClass =
 type CheckoutFormProps = {
   remaining: number;
   soldOut: boolean;
+  defaultName: string;
+  defaultEmail: string;
 };
 
-export function CheckoutForm({ remaining, soldOut }: CheckoutFormProps) {
+export function CheckoutForm({
+  remaining,
+  soldOut,
+  defaultName,
+  defaultEmail,
+}: CheckoutFormProps) {
   const [state, formAction, pending] = useActionState<PlaceOrderState, FormData>(
     placeOrder,
     {},
@@ -58,6 +65,7 @@ export function CheckoutForm({ remaining, soldOut }: CheckoutFormProps) {
                   name="name"
                   required
                   autoComplete="name"
+                  defaultValue={defaultName}
                   placeholder="Jane Founder"
                   className={inputClass}
                 />
@@ -72,6 +80,7 @@ export function CheckoutForm({ remaining, soldOut }: CheckoutFormProps) {
                   type="email"
                   required
                   autoComplete="email"
+                  defaultValue={defaultEmail}
                   placeholder="you@example.com"
                   className={inputClass}
                 />

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout-form";
 import { getInventory } from "@/lib/orders";
+import { getCurrentUser } from "@/lib/users";
 
 export const metadata: Metadata = {
   title: "Checkout — CYDEON",
@@ -18,12 +20,17 @@ function CheckoutFallback() {
 }
 
 async function Checkout() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/checkout");
+
   const inventory = await getInventory();
 
   return (
     <CheckoutForm
       remaining={inventory.remaining}
       soldOut={inventory.soldOut}
+      defaultName={user.name}
+      defaultEmail={user.email}
     />
   );
 }
