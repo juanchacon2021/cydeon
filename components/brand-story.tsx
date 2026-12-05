@@ -6,48 +6,56 @@ import { BrandFeatures } from "./brand-features";
 export function BrandStory() {
   return (
     <section id="our-story" className="border-t border-goldhair bg-black">
-      <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-6 py-20 sm:px-10 lg:grid-cols-[40%_26%_1fr] lg:gap-10 lg:px-16">
-        {/* Editorial */}
-        <Reveal>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold-soft">
-            Our Story
-          </p>
-          <h2 className="mt-4 font-serif text-3xl font-medium leading-[1.15] text-cream sm:text-4xl">
-            Not just a brand.
-            <br />
-            It&apos;s a <span className="text-gold-metal">legacy.</span>
-          </h2>
-          <p className="mt-6 max-w-[320px] text-[13px] leading-relaxed text-gray">
-            CYDEON nace para quienes no siguen caminos, los crean. Cada pieza
-            representa disciplina, ambición y la mentalidad de dejar huella en
-            todo lo que hacemos.
-          </p>
-          <a
-            href="#legacy"
-            className="btn btn-ghost mt-8 h-9 w-[190px] px-5 text-[10px]"
-          >
-            Discover our story
-            <ArrowRight size={14} strokeWidth={1.5} />
-          </a>
-        </Reveal>
+      <div className="mx-auto max-w-[1440px]">
+        <div className="grid lg:grid-cols-[40%_26%_34%]">
+          {/* Editorial */}
+          <div className="px-6 py-16 sm:px-10 lg:px-16 lg:pr-10 lg:py-24">
+            <Reveal>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-gold-soft">
+                Our Story
+              </p>
+              <h2 className="mt-4 font-serif text-3xl font-medium leading-[1.15] text-cream sm:text-4xl">
+                Not just a brand.
+                <br />
+                It&apos;s a <span className="text-gold-metal">legacy.</span>
+              </h2>
+              <p className="mt-6 max-w-[320px] text-[13px] leading-relaxed text-gray">
+                CYDEON nace para quienes no siguen caminos, los crean. Cada
+                pieza representa disciplina, ambición y la mentalidad de dejar
+                huella en todo lo que hacemos.
+              </p>
+              <a
+                href="#legacy"
+                className="btn btn-ghost mt-8 h-9 w-[190px] px-5 text-[10px]"
+              >
+                Discover our story
+                <ArrowRight size={14} strokeWidth={1.5} />
+              </a>
+            </Reveal>
+          </div>
 
-        {/* Monumental portal */}
-        <Reveal delay={100}>
-          <div className="relative mx-auto aspect-[3/5] w-full max-w-[260px] overflow-hidden">
+          {/* Monumental portal — full-height column, edge to edge */}
+          <div className="relative h-[420px] overflow-hidden lg:h-auto lg:min-h-full">
             <Image
               src="/images/cydeon-portal.webp"
               alt="Monumental portal"
               fill
-              className="object-cover"
+              sizes="(max-width: 1023px) 100vw, 26vw"
+              className="object-cover object-[50%_55%]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40" />
+            {/* Blend into the surrounding black */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/60" />
+            <div className="absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-black to-transparent" />
+            <div className="absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-black to-transparent" />
           </div>
-        </Reveal>
 
-        {/* Features */}
-        <Reveal delay={160}>
-          <BrandFeatures />
-        </Reveal>
+          {/* Features */}
+          <div className="px-6 py-16 sm:px-10 lg:px-16 lg:pl-10 lg:py-24">
+            <Reveal delay={100}>
+              <BrandFeatures />
+            </Reveal>
+          </div>
+        </div>
       </div>
     </section>
   );
