@@ -2,18 +2,34 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+type Direction = "up" | "left" | "right" | "scale";
+
+const DIRECTION_CLASS: Record<Direction, string> = {
+  up: "reveal-up",
+  left: "reveal-left",
+  right: "reveal-right",
+  scale: "reveal-scale",
+};
+
 type RevealProps = {
   children: ReactNode;
   className?: string;
   /** Stagger delay in milliseconds. */
   delay?: number;
+  /** Entrance direction. */
+  direction?: Direction;
 };
 
 /**
- * Subtle scroll-reveal: opacity 0 -> 1 and translateY(12px) -> 0 over 600ms.
- * Respects prefers-reduced-motion via the `.reveal` CSS rules.
+ * Scroll-reveal: fades in and slides (max 16–32px) over 700ms when it enters
+ * the viewport. Respects prefers-reduced-motion via the `.reveal` CSS rules.
  */
-export function Reveal({ children, className = "", delay = 0 }: RevealProps) {
+export function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  direction = "up",
+}: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -38,7 +54,9 @@ export function Reveal({ children, className = "", delay = 0 }: RevealProps) {
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
+      className={`reveal ${DIRECTION_CLASS[direction]} ${
+        visible ? "is-visible" : ""
+      } ${className}`}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

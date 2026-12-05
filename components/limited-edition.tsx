@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "./reveal";
+import { CountUp } from "./count-up";
 
 // Single source of truth for the counter — update these values to change it.
 const TOTAL_UNITS = 100;
@@ -50,7 +51,7 @@ export function LimitedEdition() {
               Available
             </p>
             <p className="mt-3 font-serif text-5xl font-medium tracking-[0.08em] text-gold-metal sm:text-6xl">
-              {AVAILABLE_UNITS} / {TOTAL_UNITS}
+              <CountUp to={AVAILABLE_UNITS} /> / {TOTAL_UNITS}
             </p>
             <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-gold-soft">
               Units worldwide

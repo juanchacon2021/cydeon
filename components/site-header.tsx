@@ -8,7 +8,7 @@ const NAV = [
 	{ label: "HOME", href: "#home", active: true },
 	{ label: "OUR STORY", href: "#our-story", active: false },
 	{ label: "LEGACY", href: "#legacy", active: false },
-	{ label: "COLLECTION", href: "#legacy", active: false },
+	{ label: "COLLECTION", href: "#collection", active: false },
 	{ label: "ACCESS", href: "#access", active: false },
 	{ label: "CONTACT", href: "#contact", active: false },
 ];
