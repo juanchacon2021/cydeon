@@ -74,13 +74,21 @@ export function Catalog() {
               </span>
             </div>
 
-            <Link
-              href="/checkout"
-              className="btn btn-ghost mt-9 h-11 w-[200px] px-6 text-[11px]"
-            >
-              Reserve yours
-              <ArrowRight size={15} strokeWidth={1.5} />
-            </Link>
+            <div className="mt-9 flex flex-wrap items-center gap-6">
+              <Link
+                href="/checkout"
+                className="btn btn-ghost h-11 w-[200px] px-6 text-[11px]"
+              >
+                Reserve yours
+                <ArrowRight size={15} strokeWidth={1.5} />
+              </Link>
+              <Link
+                href="/product/phoenix-gold"
+                className="text-xs tracking-[0.1em] text-gold-soft transition-colors hover:text-gold-light"
+              >
+                View full details →
+              </Link>
+            </div>
           </Reveal>
         </div>
       </div>

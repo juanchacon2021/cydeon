@@ -182,11 +182,11 @@ function Visor({ texture }: { texture: THREE.Texture }) {
 
 // ---- Snapback: curved strap through the rear opening, holes, gold label --------------
 function LabelMonogram() {
-  const map = useTexture(`/assets/emblem/cd-color.png`);
-  useMemo(() => {
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.needsUpdate = true;
-  }, [map]);
+  const map = useTexture(`/assets/emblem/cd-color.png`, (texture) => {
+    const t = texture as unknown as THREE.Texture;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+  });
   return (
     <mesh position={[0, 0, 0.0068]}>
       <planeGeometry args={[0.046, 0.046 / (256 / 211)]} />

@@ -1,7 +1,6 @@
 "use client";
 
-import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
-import { useTexture } from "@react-three/drei";
+import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import {
   FRONT_PHI,
@@ -121,22 +120,48 @@ function ThreadPatch({
   );
 }
 
-function useThreadMaps(name: "emblem" | "cd"): ThreadMaps {
-  const maps = useTexture({
-    map: `${ASSETS}/${name}-color.png`,
-    normalMap: `${ASSETS}/${name}-normal.png`,
-    displacementMap: `${ASSETS}/${name}-height.png`,
-  }) as ThreadMaps;
+function useThreadMaps(name: "emblem" | "cd"): ThreadMaps | null {
+  const [maps, setMaps] = useState<ThreadMaps | null>(null);
 
-  useMemo(() => {
-    maps.map.colorSpace = THREE.SRGBColorSpace;
-    maps.normalMap.colorSpace = THREE.NoColorSpace;
-    maps.displacementMap.colorSpace = THREE.NoColorSpace;
-    [maps.map, maps.normalMap, maps.displacementMap].forEach((t) => {
-      t.anisotropy = 8;
-      t.needsUpdate = true;
-    });
-  }, [maps]);
+  useEffect(() => {
+    let cancelled = false;
+    const loader = new THREE.TextureLoader();
+    const result: Partial<ThreadMaps> = {};
+    let pending = 3;
+
+    const load = (key: keyof ThreadMaps, url: string, srgb: boolean) => {
+      loader.load(
+        url,
+        (texture) => {
+          if (cancelled) return;
+          texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+          texture.anisotropy = 8;
+          result[key] = texture;
+          pending -= 1;
+          if (
+            pending === 0 &&
+            result.map &&
+            result.normalMap &&
+            result.displacementMap
+          ) {
+            setMaps(result as ThreadMaps);
+          }
+        },
+        undefined,
+        () => {
+          pending -= 1;
+        },
+      );
+    };
+
+    load("map", `${ASSETS}/${name}-color.png`, true);
+    load("normalMap", `${ASSETS}/${name}-normal.png`, false);
+    load("displacementMap", `${ASSETS}/${name}-height.png`, false);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [name]);
 
   return maps;
 }
@@ -145,6 +170,7 @@ function useThreadMaps(name: "emblem" | "cd"): ThreadMaps {
 
 function EagleInner() {
   const maps = useThreadMaps("emblem");
+  if (!maps) return null;
   return <ThreadPatch spec={EAGLE} maps={maps} relief={0.008} normalStrength={1.15} />;
 }
 
@@ -163,6 +189,7 @@ export function Emblem() {
 
 function SideMonogramInner() {
   const maps = useThreadMaps("cd");
+  if (!maps) return null;
   return <ThreadPatch spec={SIDE_CD} maps={maps} relief={0.005} normalStrength={1} />;
 }
 

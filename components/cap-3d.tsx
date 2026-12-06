@@ -42,9 +42,9 @@ export default function Cap3D() {
     <div className="relative h-full w-full">
       <Canvas
         camera={{ position: [2.2, 1.2, 3.4], fov: 42 }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         style={{ touchAction: "none" }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         {/* Studio lighting */}
         <ambientLight intensity={0.35} />
@@ -66,7 +66,7 @@ export default function Cap3D() {
         />
 
         {/* Procedural environment for metallic reflections */}
-        <Environment resolution={256}>
+        <Environment resolution={128}>
           <Lightformer
             form="rect"
             intensity={2}
