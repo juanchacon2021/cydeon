@@ -74,6 +74,29 @@ export async function syncUserRole(userId: string, email: string) {
   return db.user.update({ where: { id: userId }, data: { role } });
 }
 
+export async function updateUserName(userId: string, name: string) {
+  return db.user.update({ where: { id: userId }, data: { name } });
+}
+
+/** Users with their order stats, for the admin panel. */
+export async function getUsersWithStats() {
+  const users = await db.user.findMany({
+    orderBy: { createdAt: "desc" },
+    include: { orders: true },
+  });
+
+  return users.map((user) => ({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+    orderCount: user.orders.length,
+    units: user.orders.reduce((sum, order) => sum + order.quantity, 0),
+    totalSpent: user.orders.reduce((sum, order) => sum + order.amountUsd, 0),
+  }));
+}
+
 /** Returns the currently signed-in user, or null. */
 export async function getCurrentUser(): Promise<PublicUser | null> {
   const userId = await getSessionUserId();

@@ -13,6 +13,7 @@ export function Hero() {
           alt=""
           fill
           priority
+          sizes="100vw"
           className="object-cover opacity-30"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/30" />
@@ -97,6 +98,7 @@ export function Hero() {
                     alt="CYDEON golden phoenix"
                     fill
                     priority
+                    sizes="(max-width: 1023px) 100vw, 56vw"
                     className="object-contain p-6"
                   />
                 </div>

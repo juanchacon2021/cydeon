@@ -29,6 +29,7 @@ export function LimitedEdition() {
           src="/images/cydeon-marble.jpg"
           alt=""
           fill
+          sizes="100vw"
           className="object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/40" />

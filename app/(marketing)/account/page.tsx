@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/users";
 import { getOrdersByUser } from "@/lib/orders";
+import { updateProfile } from "@/lib/actions";
 import { PRODUCT } from "@/lib/config";
 import { formatUsd, padNumber } from "@/lib/format";
 
@@ -19,11 +20,21 @@ function AccountFallback() {
   );
 }
 
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 async function AccountContent() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/account");
 
   const orders = await getOrdersByUser(user.id);
+  const totalUnits = orders.reduce((sum, order) => sum + order.quantity, 0);
+  const totalSpent = orders.reduce((sum, order) => sum + order.amountUsd, 0);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16 sm:px-10">
@@ -46,6 +57,58 @@ async function AccountContent() {
           </button>
         </form>
       </header>
+
+      {/* Edit name */}
+      <details className="mt-6">
+        <summary className="cursor-pointer text-xs uppercase tracking-[0.16em] text-gold-soft transition-colors hover:text-gold-light">
+          Edit name
+        </summary>
+        <form action={updateProfile} className="mt-4 flex max-w-sm gap-3">
+          <input
+            name="name"
+            defaultValue={user.name}
+            required
+            minLength={2}
+            className="h-10 w-full border border-goldline bg-black px-3 text-sm text-cream focus:border-gold focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="btn btn-solid h-10 w-[88px] justify-center px-0 text-[11px]"
+          >
+            Save
+          </button>
+        </form>
+      </details>
+
+      {/* Summary */}
+      {orders.length > 0 && (
+        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div className="border border-goldline bg-surface p-4">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-gold-soft">
+              Pieces
+            </p>
+            <p className="mt-2 font-serif text-2xl font-medium text-cream">
+              {totalUnits}
+            </p>
+          </div>
+          <div className="border border-goldline bg-surface p-4">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-gold-soft">
+              Orders
+            </p>
+            <p className="mt-2 font-serif text-2xl font-medium text-cream">
+              {orders.length}
+            </p>
+          </div>
+          <div className="border border-goldline bg-surface p-4">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-gold-soft">
+              Total
+            </p>
+            <p className="mt-2 font-serif text-2xl font-medium text-cream">
+              {formatUsd(totalSpent)}
+            </p>
+          </div>
+        </div>
+      )}
 
       <section className="mt-10">
         <h2 className="font-serif text-xl font-medium text-cream">Your pieces</h2>
@@ -70,21 +133,25 @@ async function AccountContent() {
                     Owner #{padNumber(order.number)}
                   </p>
                   <p className="text-xs text-gray-soft">
-                    {new Date(order.createdAt).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
+                    {formatDate(order.createdAt)}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-cream">
                     {PRODUCT.name} · ×{order.quantity}
                   </p>
-                  <p className="text-sm text-gray-soft">
-                    {formatUsd(order.amountUsd)} ·{" "}
-                    <span className="capitalize">{order.status}</span>
-                  </p>
+                  <div className="mt-1 flex items-center justify-end gap-2 text-sm text-gray-soft">
+                    <span className="tabular-nums">{formatUsd(order.amountUsd)}</span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide ${
+                        order.status === "paid"
+                          ? "border-gold text-gold-light"
+                          : "border-goldhair text-gold-soft"
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                  </div>
                 </div>
               </li>
             ))}

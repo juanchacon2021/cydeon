@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { addSubscriber } from "./subscribers";
-import { createOrder } from "./orders";
+import { createOrder, updateOrderStatus } from "./orders";
 import { setUserSession } from "./auth";
 import {
   createCredentialsUser,
@@ -11,6 +11,7 @@ import {
   getUserByEmail,
   roleForEmail,
   syncUserRole,
+  updateUserName,
 } from "./users";
 import { hashPassword, verifyPassword } from "./password";
 import { PRODUCT } from "./config";
@@ -189,4 +190,30 @@ export async function placeOrder(
 
   revalidatePath("/");
   redirect(`/order/${order.id}`);
+}
+
+// --- Admin ---
+
+export async function markOrderPaid(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") return;
+
+  const id = String(formData.get("id") ?? "");
+  if (id) {
+    await updateOrderStatus(id, "paid");
+  }
+
+  revalidatePath("/admin");
+}
+
+export async function updateProfile(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) return;
+
+  const name = String(formData.get("name") ?? "").trim();
+  if (name.length >= 2) {
+    await updateUserName(user.id, name);
+  }
+
+  revalidatePath("/account");
 }

@@ -4,19 +4,28 @@ import { PhoenixLogo } from "./phoenix-logo";
 const COLUMNS = [
 	{
 		title: "SHOP",
-		links: ["All Products", "Limited Edition", "Accessories"],
+		links: [
+			{ label: "All Products", href: "/product/phoenix-gold" },
+			{ label: "Limited Edition", href: "/product/phoenix-gold" },
+			{ label: "Accessories", href: "/#access" },
+		],
 	},
 	{
 		title: "COMPANY",
-		links: ["Our Story", "Legacy", "Access", "Contact"],
+		links: [
+			{ label: "Our Story", href: "/#our-story" },
+			{ label: "Legacy", href: "/#legacy" },
+			{ label: "Access", href: "/#access" },
+			{ label: "Contact", href: "/#contact" },
+		],
 	},
 	{
 		title: "SUPPORT",
 		links: [
-			"Shipping & Returns",
-			"FAQ",
-			"Privacy Policy",
-			"Terms & Conditions",
+			{ label: "Shipping & Returns", href: "/legal/shipping-returns" },
+			{ label: "FAQ", href: "/legal/faq" },
+			{ label: "Privacy Policy", href: "/legal/privacy-policy" },
+			{ label: "Terms & Conditions", href: "/legal/terms-conditions" },
 		],
 	},
 ];
@@ -24,7 +33,7 @@ const COLUMNS = [
 const SOCIALS = [
 	{
 		name: "Instagram",
-		href: "#",
+		href: "https://www.instagram.com/cydeonn/",
 		icon: (
 			<svg
 				viewBox="0 0 24 24"
@@ -106,12 +115,12 @@ export function SiteFooter() {
 							</h3>
 							<ul className="mt-5 space-y-[9px]">
 								{column.links.map((link) => (
-									<li key={link}>
+									<li key={link.label}>
 										<a
-											href="#"
+											href={link.href}
 											className="text-[14px] text-gray transition-colors hover:text-gold-light"
 										>
-											{link}
+											{link.label}
 										</a>
 									</li>
 								))}

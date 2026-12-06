@@ -111,14 +111,13 @@ export function SiteHeader() {
 						</>
 					)}
 
-					<button
-						type="button"
-						aria-label="Shopping bag"
+					<Link
+						href="/product/phoenix-gold"
+						aria-label="Shop the drop"
 						className="flex items-center gap-1.5 text-gold-soft transition-colors hover:text-gold-light"
 					>
 						<ShoppingBag size={19} strokeWidth={1.4} />
-						<span className="text-xs tabular-nums">0</span>
-					</button>
+					</Link>
 
 					<button
 						type="button"
