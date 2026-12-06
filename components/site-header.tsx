@@ -14,7 +14,7 @@ const NAV = [
 	{ label: "CONTACT", href: "#contact", active: false },
 ];
 
-type SessionUser = { name: string; email: string };
+type SessionUser = { name: string; email: string; role: string };
 
 export function SiteHeader() {
 	const [open, setOpen] = useState(false);
@@ -36,6 +36,7 @@ export function SiteHeader() {
 	}, []);
 
 	const firstName = user?.name?.split(" ")[0] ?? "";
+	const accountHref = user?.role === "admin" ? "/admin" : "/account";
 
 	return (
 		<header className="sticky top-0 z-50 border-b border-goldhair bg-black/95 backdrop-blur-sm">
@@ -74,7 +75,7 @@ export function SiteHeader() {
 					{user ? (
 						<>
 							<Link
-								href="/account"
+								href={accountHref}
 								className="hidden items-center gap-2 text-[12px] tracking-[0.1em] text-mist transition-colors hover:text-gold-light md:flex"
 							>
 								<User size={16} strokeWidth={1.4} />
@@ -153,11 +154,11 @@ export function SiteHeader() {
 						{user ? (
 							<>
 								<Link
-									href="/account"
+									href={accountHref}
 									onClick={() => setOpen(false)}
 									className="text-sm tracking-[0.12em] text-mist"
 								>
-									My account
+									{user.role === "admin" ? "Admin panel" : "My account"}
 								</Link>
 								<form action="/api/auth/logout" method="POST">
 									<button

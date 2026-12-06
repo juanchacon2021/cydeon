@@ -142,14 +142,14 @@ export function SiteFooter() {
 				<div className="mt-14 border-t border-goldhair pt-6">
 					<p className="text-center text-[12px] tracking-[0.18em] text-gold-soft">
 						© 2025 CYDEON. ALL RIGHTS RESERVED.
-            <a
-              href="https://wa.me/584120754296"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gold-soft transition-colors hover:text-gold-light"
-            >
-              DEVELOPED BY JUAN CHACÓN
-            </a>
+						<a
+							href="https://wa.me/584120754296"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="ml-3 text-gold-soft transition-colors hover:text-gold-light"
+						>
+							DEVELOPED BY JUAN CHACÓN
+						</a>
 					</p>
 				</div>
 			</div>

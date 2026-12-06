@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appendFile } from "node:fs/promises";
 import path from "node:path";
-import { findOrCreateGoogleUser } from "@/lib/users";
+import { findOrCreateGoogleUser, roleForEmail } from "@/lib/users";
 import { createSessionToken, verifyOAuthState, SESSION_COOKIE } from "@/lib/auth";
 
 async function debug(message: string, detail?: unknown) {
@@ -122,7 +122,16 @@ export async function GET(request: NextRequest) {
     await debug("user created/found", { id: user.id, email: user.email });
 
     const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-    const response = NextResponse.redirect(new URL("/account", base));
+    const next = request.cookies.get("google_oauth_next")?.value;
+    const role = roleForEmail(profile.email);
+    const destination =
+      next && next.startsWith("/") && !next.startsWith("//")
+        ? next
+        : role === "admin"
+          ? "/admin"
+          : "/account";
+
+    const response = NextResponse.redirect(new URL(destination, base));
     response.cookies.set(SESSION_COOKIE, createSessionToken(user.id), {
       httpOnly: true,
       sameSite: "lax",
@@ -130,6 +139,7 @@ export async function GET(request: NextRequest) {
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
+    response.cookies.delete("google_oauth_next");
 
     return response;
   } catch (error) {

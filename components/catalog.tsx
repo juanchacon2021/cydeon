@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CapVisual } from "./cap-visual";
+import { Cap3DViewer } from "./cap-3d-viewer";
 import { GoldParticles } from "./particles";
 import { Reveal } from "./reveal";
 import { Parallax } from "./parallax";
@@ -31,10 +31,8 @@ export function Catalog() {
                 <div className="absolute inset-[10%] rounded-full bg-gold/10 blur-[80px] animate-pulse-glow" />
                 <div className="absolute inset-[9%] rounded-full border border-goldhair" />
                 <div className="absolute inset-[17%] rounded-full border border-dashed border-goldline animate-spin-slow" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="animate-float w-full max-w-[400px]">
-                    <CapVisual className="h-auto w-full" />
-                  </div>
+                <div className="absolute inset-0">
+                  <Cap3DViewer />
                 </div>
               </div>
             </Parallax>

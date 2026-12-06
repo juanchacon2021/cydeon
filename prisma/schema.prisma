@@ -17,6 +17,7 @@ model User {
   passwordHash String?
   image        String?
   provider     String   @default("credentials") // "credentials" | "google"
+  role         String   @default("customer") // "customer" | "admin"
   createdAt    DateTime @default(now())
 
   orders Order[]

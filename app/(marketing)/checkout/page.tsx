@@ -22,6 +22,7 @@ function CheckoutFallback() {
 async function Checkout() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/checkout");
+  if (user.role === "admin") redirect("/admin");
 
   const inventory = await getInventory();
 

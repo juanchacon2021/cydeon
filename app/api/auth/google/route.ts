@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { createOAuthState } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const redirectUri = process.env.GOOGLE_REDIRECT_URI;
 
@@ -11,6 +11,7 @@ export async function GET() {
   }
 
   const state = createOAuthState();
+  const next = request.nextUrl.searchParams.get("next");
 
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.searchParams.set("client_id", clientId);
@@ -20,5 +21,18 @@ export async function GET() {
   url.searchParams.set("state", state);
   url.searchParams.set("prompt", "select_account");
 
-  return NextResponse.redirect(url);
+  const response = NextResponse.redirect(url);
+
+  // Preserve the post-login destination (e.g. ?next=/admin) across OAuth.
+  if (next && next.startsWith("/") && !next.startsWith("//")) {
+    response.cookies.set("google_oauth_next", next, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 600,
+    });
+  }
+
+  return response;
 }

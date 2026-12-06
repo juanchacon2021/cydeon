@@ -17,7 +17,7 @@ type AuthFormProps = {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/";
+  const next = searchParams.get("next") ?? "";
   const error = searchParams.get("error");
 
   const GOOGLE_ERRORS: Record<string, string> = {
@@ -48,7 +48,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       </h1>
 
       <form action={formAction} className="mt-8 space-y-4">
-        <input type="hidden" name="next" value={next} />
+        {next ? <input type="hidden" name="next" value={next} /> : null}
 
         {mode === "register" && (
           <div>
@@ -142,7 +142,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       </div>
 
       <a
-        href="/api/auth/google"
+        href={next ? `/api/auth/google?next=${encodeURIComponent(next)}` : "/api/auth/google"}
         className="btn btn-ghost h-12 w-full justify-center px-6 text-[12px]"
       >
         Continue with Google

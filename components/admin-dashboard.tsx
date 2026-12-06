@@ -2,7 +2,6 @@ import { getInventory, getOrders } from "@/lib/orders";
 import { getSubscribers } from "@/lib/subscribers";
 import { PRODUCT } from "@/lib/config";
 import { formatUsd, padNumber } from "@/lib/format";
-import { adminLogout } from "@/lib/actions";
 
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", {
@@ -32,7 +31,7 @@ export async function AdminDashboard() {
             Dashboard
           </h1>
         </div>
-        <form action={adminLogout}>
+        <form action="/api/auth/logout" method="POST">
           <button
             type="submit"
             className="btn btn-ghost h-9 w-[120px] justify-center px-4 text-[10px]"

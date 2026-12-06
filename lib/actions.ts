@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { addSubscriber } from "./subscribers";
 import { createOrder } from "./orders";
+import { setUserSession } from "./auth";
 import {
-  clearAdminSession,
-  getSessionUserId,
-  setAdminSession,
-  setUserSession,
-  verifyAdminPassword,
-} from "./auth";
-import { getUserByEmail, createCredentialsUser } from "./users";
+  createCredentialsUser,
+  getCurrentUser,
+  getUserByEmail,
+  roleForEmail,
+  syncUserRole,
+} from "./users";
 import { hashPassword, verifyPassword } from "./password";
 import { PRODUCT } from "./config";
 
@@ -25,11 +25,6 @@ export type PlaceOrderState = {
   message?: string;
 };
 
-export type AdminLoginState = {
-  status?: "error";
-  message?: string;
-};
-
 export type AuthState = {
   status?: "error";
   message?: string;
@@ -37,10 +32,10 @@ export type AuthState = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function safeNext(formData: FormData): string {
-  const next = String(formData.get("next") ?? "/");
+function safeNext(formData: FormData, role: string): string {
+  const next = String(formData.get("next") ?? "");
   if (next.startsWith("/") && !next.startsWith("//")) return next;
-  return "/";
+  return role === "admin" ? "/admin" : "/account";
 }
 
 // --- Newsletter ---
@@ -104,7 +99,7 @@ export async function register(
   const user = await createCredentialsUser({ name, email, passwordHash });
 
   await setUserSession(user.id);
-  redirect(safeNext(formData));
+  redirect(safeNext(formData, roleForEmail(email)));
 }
 
 export async function login(
@@ -128,8 +123,9 @@ export async function login(
     return { status: "error", message: "Invalid email or password." };
   }
 
+  await syncUserRole(user.id, email);
   await setUserSession(user.id);
-  redirect(safeNext(formData));
+  redirect(safeNext(formData, roleForEmail(email)));
 }
 
 // --- Orders ---
@@ -138,10 +134,14 @@ export async function placeOrder(
   _prevState: PlaceOrderState,
   formData: FormData,
 ): Promise<PlaceOrderState> {
-  const userId = await getSessionUserId();
-  if (!userId) {
+  const user = await getCurrentUser();
+  if (!user) {
     return { status: "error", message: "Please sign in to place your order." };
   }
+  if (user.role === "admin") {
+    return { status: "error", message: "Admins cannot place orders." };
+  }
+  const userId = user.id;
 
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -189,30 +189,4 @@ export async function placeOrder(
 
   revalidatePath("/");
   redirect(`/order/${order.id}`);
-}
-
-// --- Admin ---
-
-export async function adminLogin(
-  _prevState: AdminLoginState,
-  formData: FormData,
-): Promise<AdminLoginState> {
-  const password = String(formData.get("password") ?? "");
-
-  if (!password) {
-    return { status: "error", message: "Enter your password." };
-  }
-
-  const ok = await verifyAdminPassword(password);
-  if (!ok) {
-    return { status: "error", message: "Incorrect password." };
-  }
-
-  await setAdminSession();
-  redirect("/admin");
-}
-
-export async function adminLogout(): Promise<void> {
-  await clearAdminSession();
-  redirect("/admin");
 }
