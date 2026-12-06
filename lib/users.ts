@@ -11,6 +11,7 @@ export type PublicUser = {
   email: string;
   image: string | null;
   role: UserRole;
+  emailVerified: boolean;
 };
 
 function getAdminEmails(): string[] {
@@ -43,6 +44,7 @@ export async function createCredentialsUser(input: {
       ...input,
       provider: "credentials",
       role: roleForEmail(input.email),
+      emailVerified: false,
     },
   });
 }
@@ -56,15 +58,18 @@ export async function findOrCreateGoogleUser(input: {
   const existing = await db.user.findUnique({ where: { email: input.email } });
 
   if (existing) {
-    // Keep the role in sync with ADMIN_EMAILS on every login.
-    if (existing.role !== role) {
-      return db.user.update({ where: { id: existing.id }, data: { role } });
+    // Google verifies the address, and role stays synced with ADMIN_EMAILS.
+    if (existing.role !== role || !existing.emailVerified) {
+      return db.user.update({
+        where: { id: existing.id },
+        data: { role, emailVerified: true },
+      });
     }
     return existing;
   }
 
   return db.user.create({
-    data: { ...input, provider: "google", role },
+    data: { ...input, provider: "google", role, emailVerified: true },
   });
 }
 
@@ -111,5 +116,39 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
     email: user.email,
     image: user.image,
     role: user.role as UserRole,
+    emailVerified: user.emailVerified,
   };
+}
+
+export async function setEmailVerificationToken(userId: string, token: string) {
+  return db.user.update({
+    where: { id: userId },
+    data: {
+      emailVerificationToken: token,
+      emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    },
+  });
+}
+
+export async function verifyEmailToken(token: string) {
+  const user = await db.user.findUnique({
+    where: { emailVerificationToken: token },
+  });
+
+  if (
+    !user ||
+    !user.emailVerificationExpires ||
+    user.emailVerificationExpires.getTime() < Date.now()
+  ) {
+    return null;
+  }
+
+  return db.user.update({
+    where: { id: user.id },
+    data: {
+      emailVerified: true,
+      emailVerificationToken: null,
+      emailVerificationExpires: null,
+    },
+  });
 }

@@ -19,6 +19,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "";
   const error = searchParams.get("error");
+  const verified = searchParams.get("verified");
 
   const GOOGLE_ERRORS: Record<string, string> = {
     denied:
@@ -115,6 +116,24 @@ export function AuthForm({ mode }: AuthFormProps) {
         {state?.status === "error" && (
           <p role="alert" className="text-sm text-red-300">
             {state.message}
+          </p>
+        )}
+
+        {state?.status === "success" && (
+          <p role="status" className="border border-goldhair bg-gold/5 px-4 py-3 text-sm text-gold-light">
+            {state.message}
+          </p>
+        )}
+
+        {verified === "success" && (
+          <p role="status" className="border border-goldhair bg-gold/5 px-4 py-3 text-sm text-gold-light">
+            Email verified successfully. You can now sign in.
+          </p>
+        )}
+
+        {verified === "invalid" && (
+          <p role="alert" className="text-sm text-red-300">
+            This verification link is invalid or has expired.
           </p>
         )}
 

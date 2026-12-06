@@ -10,11 +10,13 @@ import {
   getCurrentUser,
   getUserByEmail,
   roleForEmail,
+  setEmailVerificationToken,
   syncUserRole,
   updateUserName,
 } from "./users";
 import { hashPassword, verifyPassword } from "./password";
 import { PRODUCT } from "./config";
+import { randomBytes } from "node:crypto";
 
 export type SubscribeState = {
   status?: "success" | "error";
@@ -27,7 +29,7 @@ export type PlaceOrderState = {
 };
 
 export type AuthState = {
-  status?: "error";
+  status?: "error" | "success";
   message?: string;
 };
 
@@ -98,9 +100,34 @@ export async function register(
 
   const passwordHash = await hashPassword(password);
   const user = await createCredentialsUser({ name, email, passwordHash });
+  const token = randomBytes(32).toString("hex");
+  await setEmailVerificationToken(user.id, token);
 
-  await setUserSession(user.id);
-  redirect(safeNext(formData, roleForEmail(email)));
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const verificationUrl = `${base}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
+
+  if (process.env.RESEND_API_KEY) {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM_EMAIL ?? "CYDEON <onboarding@resend.dev>",
+        to: [email],
+        subject: "Verify your CYDEON account",
+        html: `<p>Welcome to CYDEON.</p><p><a href="${verificationUrl}">Verify my email</a></p><p>This link expires in 24 hours.</p>`,
+      }),
+    });
+  } else if (process.env.NODE_ENV === "development") {
+    console.log(`[CYDEON] Email verification link for ${email}: ${verificationUrl}`);
+  }
+
+  return {
+    status: "success",
+    message: "Account created. Check your email and verify it before signing in.",
+  };
 }
 
 export async function login(
@@ -122,6 +149,13 @@ export async function login(
   const ok = await verifyPassword(password, user.passwordHash);
   if (!ok) {
     return { status: "error", message: "Invalid email or password." };
+  }
+
+  if (!user.emailVerified) {
+    return {
+      status: "error",
+      message: "Please verify your email address before signing in.",
+    };
   }
 
   await syncUserRole(user.id, email);
