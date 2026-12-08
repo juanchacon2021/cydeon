@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
+/playwright/.cache
 
 # next.js
 /.next/
@@ -45,6 +48,7 @@ next-env.d.ts
 /prisma/*.db-journal
 google-auth-debug.log
 
-# env (keep the example)
+# env (keep the examples)
 .env*
 !.env.example
+!.env.test.example

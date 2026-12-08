@@ -23,6 +23,7 @@ async function Checkout() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/checkout");
   if (user.role === "admin") redirect("/admin");
+  if (!user.emailVerified) redirect("/verify-email");
 
   const inventory = await getInventory();
 

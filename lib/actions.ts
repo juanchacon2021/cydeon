@@ -33,6 +33,11 @@ export type AuthState = {
   message?: string;
 };
 
+export type VerifyState = {
+  status?: "success" | "error";
+  message?: string;
+};
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function safeNext(formData: FormData, role: string): string {
@@ -69,6 +74,63 @@ export async function subscribe(
   return { status: "success", message: "Thank you for joining the legacy." };
 }
 
+// --- Email verification ---
+
+async function sendVerificationEmail(email: string, token: string): Promise<void> {
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const verificationUrl = `${base}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
+
+  if (process.env.RESEND_API_KEY) {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM_EMAIL ?? "CYDEON <onboarding@resend.dev>",
+        to: [email],
+        subject: "Verify your CYDEON account",
+        html: `<p>Welcome to CYDEON.</p><p><a href="${verificationUrl}">Verify my email</a></p><p>This link expires in 24 hours.</p>`,
+      }),
+    });
+  } else if (process.env.NODE_ENV === "development") {
+    console.log(`[CYDEON] Email verification link for ${email}: ${verificationUrl}`);
+  }
+}
+
+export async function resendVerification(
+  _prevState: VerifyState,
+  formData: FormData,
+): Promise<VerifyState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+
+  if (!EMAIL_RE.test(email)) {
+    return { status: "error", message: "Please enter a valid email." };
+  }
+
+  const user = await getUserByEmail(email);
+
+  // Don't reveal whether an account exists for a given address.
+  if (!user) {
+    return {
+      status: "success",
+      message:
+        "If an account exists for that email, a new verification link is on its way.",
+    };
+  }
+
+  if (user.emailVerified) {
+    return { status: "success", message: "That email is already verified — you can sign in." };
+  }
+
+  const token = randomBytes(32).toString("hex");
+  await setEmailVerificationToken(user.id, token);
+  await sendVerificationEmail(email, token);
+
+  return { status: "success", message: "Verification email sent. Check your inbox." };
+}
+
 // --- Auth ---
 
 export async function register(
@@ -102,27 +164,7 @@ export async function register(
   const user = await createCredentialsUser({ name, email, passwordHash });
   const token = randomBytes(32).toString("hex");
   await setEmailVerificationToken(user.id, token);
-
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const verificationUrl = `${base}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
-
-  if (process.env.RESEND_API_KEY) {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL ?? "CYDEON <onboarding@resend.dev>",
-        to: [email],
-        subject: "Verify your CYDEON account",
-        html: `<p>Welcome to CYDEON.</p><p><a href="${verificationUrl}">Verify my email</a></p><p>This link expires in 24 hours.</p>`,
-      }),
-    });
-  } else if (process.env.NODE_ENV === "development") {
-    console.log(`[CYDEON] Email verification link for ${email}: ${verificationUrl}`);
-  }
+  await sendVerificationEmail(email, token);
 
   return {
     status: "success",
@@ -175,6 +217,12 @@ export async function placeOrder(
   }
   if (user.role === "admin") {
     return { status: "error", message: "Admins cannot place orders." };
+  }
+  if (!user.emailVerified) {
+    return {
+      status: "error",
+      message: "Please verify your email before placing your order.",
+    };
   }
   const userId = user.id;
 

@@ -173,6 +173,15 @@ export function AuthForm({ mode }: AuthFormProps) {
         </p>
       )}
 
+      {mode === "login" && (
+        <p className="mt-4 text-center text-sm text-gray">
+          Didn&apos;t get the verification email?{" "}
+          <Link href="/verify-email" className="text-gold-light hover:underline">
+            Resend it
+          </Link>
+        </p>
+      )}
+
       <p className="mt-8 text-center text-sm text-gray">
         {mode === "login" ? (
           <>
