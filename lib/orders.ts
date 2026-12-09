@@ -2,6 +2,7 @@
 
 import { db } from "./db";
 import { PRODUCT } from "./config";
+import { runWithContext, SERVICE_CONTEXT, ADMIN_CONTEXT } from "./request-context";
 
 export type Inventory = {
   total: number;
@@ -24,7 +25,20 @@ export type NewOrderInput = {
 };
 
 export async function getInventory(): Promise<Inventory> {
-  const aggregate = await db.order.aggregate({ _sum: { quantity: true } });
+  // Public info: aggregate only active inventory (service context bypasses RLS).
+  const aggregate = await runWithContext(SERVICE_CONTEXT, async () => {
+    await db.$executeRaw`
+      UPDATE "Order"
+      SET "status" = 'expired'
+      WHERE "status" = 'reserved'
+        AND "reservationExpiresAt" < CURRENT_TIMESTAMP
+    `;
+
+    return db.order.aggregate({
+      where: { status: { in: ["reserved", "pending", "paid"] } },
+      _sum: { quantity: true },
+    });
+  });
   const sold = aggregate._sum.quantity ?? 0;
   const remaining = Math.max(0, PRODUCT.totalUnits - sold);
 
@@ -38,36 +52,123 @@ export async function getInventory(): Promise<Inventory> {
 }
 
 export async function createOrder(input: NewOrderInput) {
-  const aggregate = await db.order.aggregate({ _sum: { quantity: true } });
-  const sold = aggregate._sum.quantity ?? 0;
-  const startNumber = sold + 1;
-
   if (input.quantity < 1 || input.quantity > PRODUCT.maxPerOrder) {
     throw new Error("INVALID_QUANTITY");
   }
 
-  if (startNumber + input.quantity - 1 > PRODUCT.totalUnits) {
-    throw new Error("SOLD_OUT");
-  }
+  // Serializable inventory allocation prevents concurrent checkouts from
+  // assigning overlapping piece ranges. Expired reservations are released.
+  return runWithContext(SERVICE_CONTEXT, async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await db.$transaction(
+          async (tx) => {
+            await tx.$executeRaw`
+              UPDATE "Order"
+              SET "status" = 'expired'
+              WHERE "status" = 'reserved'
+                AND "reservationExpiresAt" < CURRENT_TIMESTAMP
+            `;
 
-  // NOTE: for production, wrap the "read aggregate + create" in a transaction
-  // (and/or a unique constraint on `number`) to avoid a race under concurrency.
-  return db.order.create({
-    data: {
-      number: startNumber,
-      quantity: input.quantity,
-      name: input.name,
-      email: input.email,
-      country: input.country,
-      address: input.address,
-      city: input.city,
-      postalCode: input.postalCode,
-      paymentMethod: input.paymentMethod,
-      status: "reserved",
-      amountUsd: input.quantity * PRODUCT.priceUsd,
-      userId: input.userId ?? null,
-    },
+            const aggregate = await tx.order.aggregate({
+              where: {
+                status: { in: ["reserved", "pending", "paid"] },
+              },
+              _sum: { quantity: true },
+            });
+
+            const sold = aggregate._sum.quantity ?? 0;
+            const startNumber = sold + 1;
+
+            if (startNumber + input.quantity - 1 > PRODUCT.totalUnits) {
+              throw new Error("SOLD_OUT");
+            }
+
+            return tx.order.create({
+              data: {
+                number: startNumber,
+                quantity: input.quantity,
+                name: input.name,
+                email: input.email,
+                country: input.country,
+                address: input.address,
+                city: input.city,
+                postalCode: input.postalCode,
+                paymentMethod: input.paymentMethod,
+                status: "reserved",
+                amountUsd: input.quantity * PRODUCT.priceUsd,
+                currency: "usd",
+                reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
+                userId: input.userId ?? null,
+              },
+            });
+          },
+          { isolationLevel: "Serializable" },
+        );
+      } catch (error) {
+        const code = error instanceof Error && "code" in error
+          ? (error as { code?: string }).code
+          : undefined;
+        if (code !== "P2034") throw error;
+      }
+    }
+
+    throw new Error("CONFLICT_RETRY");
   });
+}
+
+export async function attachStripeCheckoutSession(orderId: string, sessionId: string) {
+  return runWithContext(SERVICE_CONTEXT, () =>
+    db.order.update({
+      where: { id: orderId },
+      data: { stripeCheckoutSessionId: sessionId, status: "pending" },
+    }),
+  );
+}
+
+export async function confirmStripePayment(params: {
+  eventId: string;
+  eventType: string;
+  orderId: string;
+  paymentIntentId: string;
+  amountReceivedCents: number;
+  currency: string;
+}) {
+  return runWithContext(SERVICE_CONTEXT, () =>
+    db.$transaction(async (tx) => {
+      const existingEvent = await tx.stripeEvent.findUnique({
+        where: { id: params.eventId },
+      });
+      if (existingEvent) return { duplicate: true };
+
+      const order = await tx.order.findUnique({ where: { id: params.orderId } });
+      if (!order) throw new Error("ORDER_NOT_FOUND");
+
+      if (
+        params.amountReceivedCents !== order.amountUsd * 100 ||
+        params.currency.toLowerCase() !== "usd"
+      ) {
+        throw new Error("PAYMENT_AMOUNT_MISMATCH");
+      }
+
+      await tx.stripeEvent.upsert({
+        where: { id: params.eventId },
+        create: { id: params.eventId, type: params.eventType },
+        update: { type: params.eventType },
+      });
+
+      await tx.order.update({
+        where: { id: order.id },
+        data: {
+          status: "paid",
+          stripePaymentIntentId: params.paymentIntentId,
+          paidAt: new Date(),
+        },
+      });
+
+      return { duplicate: false };
+    }),
+  );
 }
 
 export async function getOrderById(id: string) {
@@ -75,24 +176,30 @@ export async function getOrderById(id: string) {
 }
 
 export async function getOrders() {
-  return db.order.findMany({ orderBy: { createdAt: "desc" } });
+  return runWithContext(ADMIN_CONTEXT, () =>
+    db.order.findMany({ orderBy: { createdAt: "desc" } }),
+  );
 }
 
 export async function getOrdersByUser(userId: string) {
-  return db.order.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-  });
+  return runWithContext({ uid: userId, role: null }, () =>
+    db.order.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    }),
+  );
 }
 
 export type DailySale = { date: string; count: number; revenue: number };
 
 /** Units + revenue per day for the last `days` days (for the admin chart). */
 export async function getDailySales(days = 14): Promise<DailySale[]> {
-  const orders = await db.order.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { createdAt: true, amountUsd: true, quantity: true },
-  });
+  const orders = await runWithContext(ADMIN_CONTEXT, () =>
+    db.order.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true, amountUsd: true, quantity: true },
+    }),
+  );
 
   const now = new Date();
   const buckets: string[] = [];
@@ -118,5 +225,34 @@ export async function getDailySales(days = 14): Promise<DailySale[]> {
 }
 
 export async function updateOrderStatus(id: string, status: string) {
-  return db.order.update({ where: { id }, data: { status } });
+  return runWithContext(ADMIN_CONTEXT, () =>
+    db.order.update({ where: { id }, data: { status } }),
+  );
+}
+
+export async function failOrCancelOrder(params: {
+  eventId: string;
+  eventType: string;
+  orderId: string;
+  status: "cancelled" | "expired";
+}) {
+  return runWithContext(SERVICE_CONTEXT, () =>
+    db.$transaction(async (tx) => {
+      const existingEvent = await tx.stripeEvent.findUnique({
+        where: { id: params.eventId },
+      });
+      if (existingEvent) return { duplicate: true };
+
+      await tx.stripeEvent.create({
+        data: { id: params.eventId, type: params.eventType },
+      });
+
+      await tx.order.updateMany({
+        where: { id: params.orderId, status: { in: ["reserved", "pending"] } },
+        data: { status: params.status },
+      });
+
+      return { duplicate: false };
+    }),
+  );
 }

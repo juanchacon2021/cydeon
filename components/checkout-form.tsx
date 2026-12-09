@@ -157,22 +157,10 @@ export function CheckoutForm({
                 <span className="flex-1 text-sm text-cream">Card (Stripe)</span>
                 <span className="text-xs text-gray-soft">Visa · MC · Amex</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-3 border border-goldline bg-surface px-4 py-3 transition-colors has-[:checked]:border-gold">
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="paypal"
-                  className="accent-[#c9a15b]"
-                />
-                <span className="flex-1 text-sm text-cream">PayPal</span>
-                <span className="text-xs text-gray-soft">Coming soon</span>
-              </label>
             </div>
 
             <p className="mt-4 border border-goldline bg-gold/[0.04] px-4 py-3 text-xs leading-relaxed text-gray">
-              Payments are being configured (Stripe &amp; PayPal). Placing your
-              order reserves your exclusive number now — we will email you to
-              complete payment before shipping.
+              Card payments are processed securely by Stripe. You will be redirected to the hosted checkout to complete payment.
             </p>
           </section>
 

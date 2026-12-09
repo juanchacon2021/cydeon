@@ -3,20 +3,23 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { addSubscriber } from "./subscribers";
-import { createOrder, updateOrderStatus } from "./orders";
+import { attachStripeCheckoutSession, createOrder, updateOrderStatus } from "./orders";
 import { setUserSession } from "./auth";
 import {
   createCredentialsUser,
-  getCurrentUser,
   getUserByEmail,
   roleForEmail,
   setEmailVerificationToken,
   syncUserRole,
   updateUserName,
+  withSession,
 } from "./users";
 import { hashPassword, verifyPassword } from "./password";
 import { PRODUCT } from "./config";
 import { randomBytes } from "node:crypto";
+import { isValidEmail, sanitizeText } from "./validate";
+import { rateLimit } from "./rate-limit";
+import { createCheckoutSession } from "./stripe";
 
 export type SubscribeState = {
   status?: "success" | "error";
@@ -38,8 +41,6 @@ export type VerifyState = {
   message?: string;
 };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 function safeNext(formData: FormData, role: string): string {
   const next = String(formData.get("next") ?? "");
   if (next.startsWith("/") && !next.startsWith("//")) return next;
@@ -58,8 +59,13 @@ export async function subscribe(
     return { status: "error", message: "Please enter your email." };
   }
 
-  if (!EMAIL_RE.test(email)) {
+  if (!isValidEmail(email)) {
     return { status: "error", message: "Please enter a valid email." };
+  }
+
+  const rl = rateLimit(`subscribe:${email}`, 5, 60 * 60 * 1000);
+  if (!rl.ok) {
+    return { status: "error", message: "Too many requests. Please try again later." };
   }
 
   try {
@@ -105,8 +111,13 @@ export async function resendVerification(
 ): Promise<VerifyState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
 
-  if (!EMAIL_RE.test(email)) {
+  if (!isValidEmail(email)) {
     return { status: "error", message: "Please enter a valid email." };
+  }
+
+  const rl = rateLimit(`resend:${email}`, 3, 60 * 60 * 1000);
+  if (!rl.ok) {
+    return { status: "error", message: "Too many requests. Please try again later." };
   }
 
   const user = await getUserByEmail(email);
@@ -137,7 +148,7 @@ export async function register(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
-  const name = String(formData.get("name") ?? "").trim();
+  const name = sanitizeText(String(formData.get("name") ?? ""), 100);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
@@ -145,7 +156,7 @@ export async function register(
   if (!name || name.length < 2) {
     return { status: "error", message: "Please enter your full name." };
   }
-  if (!EMAIL_RE.test(email)) {
+  if (!isValidEmail(email)) {
     return { status: "error", message: "Please enter a valid email." };
   }
   if (password.length < 8) {
@@ -153,6 +164,11 @@ export async function register(
   }
   if (password !== confirm) {
     return { status: "error", message: "Passwords do not match." };
+  }
+
+  const rl = rateLimit(`register:${email}`, 5, 60 * 60 * 1000);
+  if (!rl.ok) {
+    return { status: "error", message: "Too many sign-up attempts. Please try again later." };
   }
 
   const existing = await getUserByEmail(email);
@@ -179,8 +195,16 @@ export async function login(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (!EMAIL_RE.test(email) || !password) {
+  if (!isValidEmail(email) || !password) {
     return { status: "error", message: "Invalid email or password." };
+  }
+
+  const rl = rateLimit(`login:${email}`, 10, 15 * 60 * 1000);
+  if (!rl.ok) {
+    return {
+      status: "error",
+      message: `Too many sign-in attempts. Try again in ${rl.retryAfterSec}s.`,
+    };
   }
 
   const user = await getUserByEmail(email);
@@ -211,35 +235,35 @@ export async function placeOrder(
   _prevState: PlaceOrderState,
   formData: FormData,
 ): Promise<PlaceOrderState> {
-  const user = await getCurrentUser();
-  if (!user) {
-    return { status: "error", message: "Please sign in to place your order." };
-  }
-  if (user.role === "admin") {
-    return { status: "error", message: "Admins cannot place orders." };
-  }
-  if (!user.emailVerified) {
-    return {
-      status: "error",
-      message: "Please verify your email before placing your order.",
-    };
-  }
-  const userId = user.id;
+  return withSession(async (user) => {
+    if (!user) {
+      return { status: "error", message: "Please sign in to place your order." };
+    }
+    if (user.role === "admin") {
+      return { status: "error", message: "Admins cannot place orders." };
+    }
+    if (!user.emailVerified) {
+      return {
+        status: "error",
+        message: "Please verify your email before placing your order.",
+      };
+    }
+    const userId = user.id;
 
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const country = String(formData.get("country") ?? "").trim();
-  const address = String(formData.get("address") ?? "").trim();
-  const city = String(formData.get("city") ?? "").trim();
-  const postalCode = String(formData.get("postalCode") ?? "").trim();
-  const paymentMethod = String(formData.get("paymentMethod") ?? "card");
+  const name = sanitizeText(String(formData.get("name") ?? ""), 100);
+  const email = sanitizeText(String(formData.get("email") ?? ""), 254).toLowerCase();
+  const country = sanitizeText(String(formData.get("country") ?? ""), 100);
+  const address = sanitizeText(String(formData.get("address") ?? ""), 200);
+  const city = sanitizeText(String(formData.get("city") ?? ""), 100);
+  const postalCode = sanitizeText(String(formData.get("postalCode") ?? ""), 20);
+  const paymentMethod = formData.get("paymentMethod") === "paypal" ? "paypal" : "card";
   const quantity = Number.parseInt(String(formData.get("quantity") ?? "1"), 10);
 
   if (!name || !email || !country || !address || !city || !postalCode) {
     return { status: "error", message: "Please complete all required fields." };
   }
 
-  if (!EMAIL_RE.test(email)) {
+  if (!isValidEmail(email)) {
     return { status: "error", message: "Please enter a valid email address." };
   }
 
@@ -248,6 +272,10 @@ export async function placeOrder(
       status: "error",
       message: `You may order between 1 and ${PRODUCT.maxPerOrder} pieces.`,
     };
+  }
+
+  if (paymentMethod !== "card") {
+    return { status: "error", message: "Only card payments are available currently." };
   }
 
   let order;
@@ -270,32 +298,60 @@ export async function placeOrder(
     return { status: "error", message: "Something went wrong. Please try again." };
   }
 
-  revalidatePath("/");
-  redirect(`/order/${order.id}`);
+    // Create a checkout session for the order
+    try {
+      const origin = process.env.NEXT_PUBLIC_SITE_URL;
+      if (!origin) throw new Error("SITE_URL_NOT_CONFIGURED");
+
+      const session = await createCheckoutSession({
+        orderId: order.id,
+        userId,
+        name,
+        email,
+        quantity,
+        amountUsd: order.amountUsd,
+        origin,
+      });
+
+      if (!session.url) throw new Error("STRIPE_SESSION_NO_URL");
+
+      await attachStripeCheckoutSession(order.id, session.id);
+      revalidatePath("/");
+      redirect(session.url);
+    } catch (error) {
+      if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
+      return {
+        status: "error" as const,
+        message: "Payment could not be started. Please try again.",
+      };
+    }
+  });
 }
 
 // --- Admin ---
 
 export async function markOrderPaid(formData: FormData): Promise<void> {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "admin") return;
+  await withSession(async (user) => {
+    if (!user || user.role !== "admin") return;
 
-  const id = String(formData.get("id") ?? "");
-  if (id) {
-    await updateOrderStatus(id, "paid");
-  }
+    const id = String(formData.get("id") ?? "");
+    if (id) {
+      await updateOrderStatus(id, "paid");
+    }
 
-  revalidatePath("/admin");
+    revalidatePath("/admin");
+  });
 }
 
 export async function updateProfile(formData: FormData): Promise<void> {
-  const user = await getCurrentUser();
-  if (!user) return;
+  await withSession(async (user) => {
+    if (!user) return;
 
-  const name = String(formData.get("name") ?? "").trim();
-  if (name.length >= 2) {
-    await updateUserName(user.id, name);
-  }
+    const name = sanitizeText(String(formData.get("name") ?? ""), 100);
+    if (name.length >= 2) {
+      await updateUserName(user.id, name);
+    }
 
-  revalidatePath("/account");
+    revalidatePath("/account");
+  });
 }

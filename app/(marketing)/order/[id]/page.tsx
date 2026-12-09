@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PRODUCT } from "@/lib/config";
 import { formatUsd, padNumber } from "@/lib/format";
 import { getOrderById } from "@/lib/orders";
+import { withSession } from "@/lib/users";
 import { CapVisual } from "@/components/cap-visual";
 
 export const metadata: Metadata = {
@@ -30,11 +31,16 @@ function OrderFallback() {
 
 async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const order = await getOrderById(id);
+  return withSession(async (user) => {
+    if (!user) redirect(`/login?next=/order/${id}`);
 
-  if (!order) notFound();
+    const order = await getOrderById(id);
 
-  const label = numberLabel(order.number, order.quantity);
+    // Only the owner (or an admin) may view an order — never leak other
+    // customers' names, emails or shipping details.
+    if (!order || (order.userId !== user.id && user.role !== "admin")) notFound();
+
+    const label = numberLabel(order.number, order.quantity);
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
@@ -55,7 +61,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
 
         <p className="mt-8 text-sm leading-relaxed text-gray">
           Congratulations, {order.name.split(" ")[0]}. Your piece — the{" "}
-          {PRODUCT.name} {PRODUCT.edition} — is reserved. A confirmation has
+          {PRODUCT.name} {PRODUCT.edition} — is {order.status === "paid" ? "confirmed" : "reserved"}. A confirmation has
           been sent to <span className="text-cream">{order.email}</span>.
         </p>
 
@@ -87,8 +93,9 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-gray-soft">
-          Payments are being configured. We will email you to complete payment
-          before your piece ships.
+          {order.status === "paid"
+            ? "Payment confirmed. We will use these order details for fulfillment."
+            : "Payment is pending confirmation. Your piece remains temporarily reserved."}
         </p>
 
         <Link
@@ -100,6 +107,7 @@ async function OrderContent({ params }: { params: Promise<{ id: string }> }) {
       </div>
     </div>
   );
+  });
 }
 
 export default function OrderPage({

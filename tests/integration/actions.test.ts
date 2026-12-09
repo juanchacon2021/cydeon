@@ -23,6 +23,12 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/stripe", () => ({
+  createCheckoutSession: vi.fn(async () => ({
+    id: "cs_test_mock",
+    url: "https://checkout.stripe.com/c/pay/cs_test_mock",
+  })),
+}));
 
 const redirectMock = vi.mocked(redirect);
 const revalidateMock = vi.mocked(revalidatePath);
@@ -246,6 +252,7 @@ describe("placeOrder", () => {
     const admin = await db.user.create({
       data: { name: "A", email: uniqueEmail("boss"), role: "admin", emailVerified: true },
     });
+    process.env.ADMIN_EMAILS = admin.email;
     sessionAs(admin.id);
 
     const res = await placeOrder({}, formData(orderFields()));
@@ -276,7 +283,9 @@ describe("placeOrder", () => {
     expect(order).toBeTruthy();
     expect(order?.quantity).toBe(1);
     expect(order?.amountUsd).toBe(PRODUCT.priceUsd);
-    expect(redirectMock).toHaveBeenCalledWith(`/order/${order!.id}`);
+    expect(redirectMock).toHaveBeenCalledWith(
+      "https://checkout.stripe.com/c/pay/cs_test_mock",
+    );
   });
 
   it("rejects a sold-out order", async () => {
@@ -358,6 +367,7 @@ describe("markOrderPaid", () => {
 
   it("marks an order paid for an admin", async () => {
     const admin = await db.user.create({ data: { name: "A", email: uniqueEmail("boss"), role: "admin" } });
+    process.env.ADMIN_EMAILS = admin.email;
     sessionAs(admin.id);
     const order = await seedOrder();
 

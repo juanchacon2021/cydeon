@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import { CookieConsent } from "@/components/cookie-consent";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -14,7 +15,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cydeon.com"),
+  metadataBase: new URL("https://cydeon.vercel.app"),
   title: "CYDEON | Born to Leave a Legacy",
   description:
     "The legend is not created, it's remembered. Discover CYDEON's exclusive limited edition collection.",
@@ -42,6 +43,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-black text-cream">
         {children}
+        <CookieConsent />
       </body>
     </html>
   );

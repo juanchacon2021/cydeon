@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/users";
+import { withSession } from "@/lib/users";
 import { getOrdersByUser } from "@/lib/orders";
 import { updateProfile } from "@/lib/actions";
 import { PRODUCT } from "@/lib/config";
@@ -29,10 +29,10 @@ function formatDate(date: Date): string {
 }
 
 async function AccountContent() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/account");
+  return withSession(async (user) => {
+    if (!user) redirect("/login?next=/account");
 
-  const orders = await getOrdersByUser(user.id);
+    const orders = await getOrdersByUser(user.id);
   const totalUnits = orders.reduce((sum, order) => sum + order.quantity, 0);
   const totalSpent = orders.reduce((sum, order) => sum + order.amountUsd, 0);
 
@@ -166,6 +166,7 @@ async function AccountContent() {
       </p>
     </div>
   );
+  });
 }
 
 export default function AccountPage() {

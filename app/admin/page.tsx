@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getCurrentUser, roleForEmail, syncUserRole } from "@/lib/users";
+import { withSession, syncUserRole } from "@/lib/users";
 import { AdminDashboard } from "@/components/admin-dashboard";
 
 export const metadata: Metadata = {
@@ -39,17 +39,15 @@ function Forbidden() {
 }
 
 async function AdminGate() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/admin");
+  return withSession(async (user) => {
+    if (!user) redirect("/login?next=/admin");
 
-  // Resolve the role from ADMIN_EMAILS (source of truth) and keep the DB in sync.
-  const liveRole = roleForEmail(user.email);
-  if (user.role !== liveRole) {
+    // Keep the stored role in sync with ADMIN_EMAILS (source of truth).
     await syncUserRole(user.id, user.email);
-  }
 
-  if (liveRole !== "admin") return <Forbidden />;
-  return <AdminDashboard />;
+    if (user.role !== "admin") return <Forbidden />;
+    return <AdminDashboard />;
+  });
 }
 
 export default function AdminPage() {

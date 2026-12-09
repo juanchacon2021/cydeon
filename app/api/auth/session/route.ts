@@ -1,10 +1,12 @@
-import { getCurrentUser } from "@/lib/users";
+import { withSession } from "@/lib/users";
 
 export async function GET() {
-  const user = await getCurrentUser();
+  const user = await withSession(async (u) =>
+    u ? { name: u.name, email: u.email, role: u.role } : null,
+  );
 
   return Response.json(
-    { user: user ? { name: user.name, email: user.email, role: user.role } : null },
+    { user },
     { headers: { "Cache-Control": "no-store, max-age=0" } },
   );
 }
