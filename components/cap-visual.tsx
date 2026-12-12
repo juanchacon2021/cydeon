@@ -6,19 +6,19 @@ export function CapVisual({ className = "" }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       role="img"
-      aria-label="CYDEON Phoenix Gold cap"
+      aria-label="Gorra CYDEON Phoenix Gold"
     >
       <defs>
         <linearGradient id="cap-crown" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f0d393" />
-          <stop offset="38%" stopColor="#d9b66f" />
-          <stop offset="70%" stopColor="#c9a15b" />
-          <stop offset="100%" stopColor="#80602e" />
+          <stop offset="0%" stopColor="#343434" />
+          <stop offset="38%" stopColor="#171717" />
+          <stop offset="72%" stopColor="#090909" />
+          <stop offset="100%" stopColor="#020202" />
         </linearGradient>
         <linearGradient id="cap-brim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#e5c47d" />
-          <stop offset="55%" stopColor="#c9a15b" />
-          <stop offset="100%" stopColor="#80602e" />
+          <stop offset="0%" stopColor="#252525" />
+          <stop offset="55%" stopColor="#111111" />
+          <stop offset="100%" stopColor="#050505" />
         </linearGradient>
         <radialGradient id="cap-sheen" cx="0.34" cy="0.2" r="0.85">
           <stop offset="0%" stopColor="#fff3d6" stopOpacity="0.55" />
@@ -73,23 +73,23 @@ export function CapVisual({ className = "" }: { className?: string }) {
           y="194"
           textAnchor="middle"
           fontFamily="Georgia, 'Times New Roman', serif"
-          fontSize="76"
+          fontSize="62"
           fontWeight="700"
           fill="#5f4a10"
         >
-          P
+          CD
         </text>
         <text
           x="200"
           y="192"
           textAnchor="middle"
           fontFamily="Georgia, 'Times New Roman', serif"
-          fontSize="76"
+          fontSize="62"
           fontWeight="700"
-          fill="#fff3d6"
-          opacity="0.9"
+          fill="#d9b66f"
+          opacity="0.95"
         >
-          P
+          CD
         </text>
       </g>
 
