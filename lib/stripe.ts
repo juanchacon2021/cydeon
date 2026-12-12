@@ -35,7 +35,7 @@ export async function createCheckoutSession(params: {
           quantity: params.quantity,
           price_data: {
             currency: "usd",
-            unit_amount: PRODUCT.priceUsd * 100,
+            unit_amount: Math.round(PRODUCT.priceUsd * 100),
             product_data: {
               name: `${PRODUCT.name} — ${PRODUCT.edition}`,
               description: `${params.quantity} numbered ${params.quantity === 1 ? "piece" : "pieces"}`,

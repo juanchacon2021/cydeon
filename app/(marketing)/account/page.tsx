@@ -9,19 +9,21 @@ import { PRODUCT } from "@/lib/config";
 import { formatUsd, padNumber } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Account — CYDEON",
+  title: "Mi cuenta — CYDEON",
 };
 
 function AccountFallback() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6">
-      <p className="font-serif text-lg tracking-[0.2em] text-gray">Loading…</p>
+      <p className="font-serif text-lg tracking-[0.2em] text-gray">
+        Cargando…
+      </p>
     </div>
   );
 }
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString("es-VE", {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -41,7 +43,7 @@ async function AccountContent() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-goldhair pb-6">
         <div>
           <p className="text-[11px] uppercase tracking-[0.3em] text-gold-soft">
-            My account
+            Mi cuenta
           </p>
           <h1 className="mt-2 font-serif text-4xl font-medium text-cream">
             {user.name}
@@ -53,7 +55,7 @@ async function AccountContent() {
             type="submit"
             className="btn btn-ghost h-9 w-[110px] justify-center px-4 text-[10px]"
           >
-            Log out
+            Cerrar sesión
           </button>
         </form>
       </header>
@@ -61,7 +63,7 @@ async function AccountContent() {
       {/* Edit name */}
       <details className="mt-6">
         <summary className="cursor-pointer text-xs uppercase tracking-[0.16em] text-gold-soft transition-colors hover:text-gold-light">
-          Edit name
+          Editar nombre
         </summary>
         <form action={updateProfile} className="mt-4 flex max-w-sm gap-3">
           <input
@@ -75,7 +77,7 @@ async function AccountContent() {
             type="submit"
             className="btn btn-solid h-10 w-[88px] justify-center px-0 text-[11px]"
           >
-            Save
+            Guardar
           </button>
         </form>
       </details>
@@ -85,7 +87,7 @@ async function AccountContent() {
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           <div className="border border-goldline bg-surface p-4">
             <p className="text-[10px] uppercase tracking-[0.16em] text-gold-soft">
-              Pieces
+              Piezas
             </p>
             <p className="mt-2 font-serif text-2xl font-medium text-cream">
               {totalUnits}
@@ -93,7 +95,7 @@ async function AccountContent() {
           </div>
           <div className="border border-goldline bg-surface p-4">
             <p className="text-[10px] uppercase tracking-[0.16em] text-gold-soft">
-              Orders
+              Pedidos
             </p>
             <p className="mt-2 font-serif text-2xl font-medium text-cream">
               {orders.length}
@@ -111,13 +113,13 @@ async function AccountContent() {
       )}
 
       <section className="mt-10">
-        <h2 className="font-serif text-xl font-medium text-cream">Your pieces</h2>
+        <h2 className="font-serif text-xl font-medium text-cream">Tus piezas</h2>
 
         {orders.length === 0 ? (
           <p className="mt-4 text-sm text-gray">
-            You have no pieces yet.{" "}
+            Aún no tienes piezas.{" "}
             <Link href="/#collection" className="text-gold-light hover:underline">
-              Claim yours
+              Reclama la tuya
             </Link>
             .
           </p>
@@ -130,7 +132,7 @@ async function AccountContent() {
               >
                 <div>
                   <p className="font-serif text-lg text-gold-light">
-                    Owner #{padNumber(order.number)}
+                    Propietario #{padNumber(order.number)}
                   </p>
                   <p className="text-xs text-gray-soft">
                     {formatDate(order.createdAt)}
@@ -149,7 +151,15 @@ async function AccountContent() {
                           : "border-goldhair text-gold-soft"
                       }`}
                     >
-                      {order.status}
+                      {order.status === "paid"
+                        ? "Pagado"
+                        : order.status === "pending_verification"
+                          ? "Pendiente de verificación"
+                          : order.status === "reserved"
+                            ? "Reservado"
+                            : order.status === "cancelled"
+                              ? "Cancelado"
+                              : order.status}
                     </span>
                   </div>
                 </div>
@@ -161,7 +171,7 @@ async function AccountContent() {
 
       <p className="mt-10 text-center text-xs text-gray-soft">
         <Link href="/" className="transition-colors hover:text-gold-light">
-          ← Back to CYDEON
+          ← Volver a CYDEON
         </Link>
       </p>
     </div>

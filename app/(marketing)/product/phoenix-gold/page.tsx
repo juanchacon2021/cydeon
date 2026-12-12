@@ -23,7 +23,7 @@ export default function ProductPage() {
           href="/#collection"
           className="text-xs tracking-[0.1em] text-gray-soft transition-colors hover:text-gold-light"
         >
-          ← Back to the collection
+          ← Volver a la colección
         </Link>
 
         {/* Main */}
@@ -52,10 +52,10 @@ export default function ProductPage() {
             </p>
 
             <p className="mt-6 max-w-md text-[14px] leading-relaxed text-gray">
-              A structured six-panel cap finished in premium black cotton, with
-              the CYDEON eagle and CD monogram embroidered in metallic gold
-              thread. Numbered individually from 001 to 100 — once it&apos;s gone,
-              it&apos;s gone forever.
+              Una gorra estructurada de seis paneles, confeccionada en algodón negro premium,
+              con el águila CYDEON y el monograma CD bordados en hilo dorado
+              metálico. Numerada individualmente del 001 al 100: cuando se agoten,
+              no volverán a fabricarse.
             </p>
 
             {/* Specs */}
@@ -86,13 +86,13 @@ export default function ProductPage() {
               href="/checkout"
               className="btn btn-ghost mt-9 h-11 w-[210px] px-6 text-[11px]"
             >
-              Reserve yours
+              Reserva la tuya
               <ArrowRight size={15} strokeWidth={1.5} />
             </Link>
 
             <p className="mt-4 max-w-md text-xs leading-relaxed text-gray-soft">
-              Limited to {PRODUCT.totalUnits} pieces. Your number is assigned in
-              order of purchase and confirmed at checkout.
+              Limitada a {PRODUCT.totalUnits} piezas. Tu número se asigna según el orden
+              de compra y se confirma al finalizar el pedido.
             </p>
           </div>
         </div>
@@ -103,7 +103,7 @@ export default function ProductPage() {
             Unboxing
           </p>
           <h2 className="mt-3 font-serif text-3xl font-medium text-cream sm:text-4xl">
-            What&apos;s in the box
+            Contenido
           </h2>
 
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

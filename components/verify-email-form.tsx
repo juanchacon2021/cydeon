@@ -22,18 +22,18 @@ export function VerifyEmailForm() {
         CYDEON
       </p>
       <h1 className="mt-3 font-serif text-4xl font-medium text-cream">
-        Verify your email
+        Verifica tu correo
       </h1>
       <p className="mt-3 text-sm leading-6 text-gray">
-        Your email must be verified before you can reserve your piece. Enter the
-        address you used to create your account and we&apos;ll send a new
-        verification link.
+        Tu correo debe estar verificado antes de reservar tu pieza. Ingresa la
+        dirección que utilizaste para crear tu cuenta y te enviaremos un nuevo
+        enlace de verificación.
       </p>
 
       <form action={formAction} className="mt-8 space-y-4">
         <div>
           <label htmlFor="email" className={labelClass}>
-            Email
+            Correo electrónico
           </label>
           <input
             id="email"
@@ -41,7 +41,7 @@ export function VerifyEmailForm() {
             type="email"
             required
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder="tucorreo@ejemplo.com"
             className={inputClass}
           />
         </div>
@@ -69,15 +69,15 @@ export function VerifyEmailForm() {
           {pending ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
-            "Send verification email"
+            "Resend Verification Email"
           )}
         </button>
       </form>
 
       <p className="mt-8 text-center text-sm text-gray">
-        Already verified?{" "}
+        ¿Ya verificaste tu correo?{" "}
         <Link href="/login" className="text-gold-light hover:underline">
-          Sign in
+          Iniciar sesión
         </Link>
       </p>
     </div>

@@ -3,22 +3,22 @@ import { Diamond, Globe, LockKeyhole, ShieldCheck } from "lucide-react";
 const FEATURES = [
 	{
 		icon: Diamond,
-		title: "Premium Quality",
+		title: "Calidad premium",
 		description: "Materiales seleccionados cuidadosamente.",
 	},
 	{
 		icon: ShieldCheck,
-		title: "Exclusive",
+		title: "Exclusividad",
 		description: "Ediciones limitadas que nunca vuelven.",
 	},
 	{
 		icon: Globe,
-		title: "Worldwide",
+		title: "Envíos globales",
 		description: "Envíos a cualquier parte del mundo.",
 	},
 	{
 		icon: LockKeyhole,
-		title: "Secure Access",
+		title: "Acceso seguro",
 		description: "Acceso exclusivo a futuros lanzamientos.",
 	},
 ];

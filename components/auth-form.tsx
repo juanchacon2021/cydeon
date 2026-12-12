@@ -23,11 +23,11 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   const GOOGLE_ERRORS: Record<string, string> = {
     denied:
-      "Google blocked access. Add your email as a test user in the Google Cloud consent screen.",
-    state: "Google sign-in could not be verified. Please try again.",
-    token: "Google authorization failed. Check your Client ID and Secret.",
-    profile: "Could not load your Google profile. Please try again.",
-    google: "Google sign-in failed. Please try again.",
+      "Google bloqueó el acceso. Agrega tu correo como usuario de prueba en la pantalla de consentimiento de Google Cloud.",
+    state: "No se pudo verificar el inicio de sesión con Google. Inténtalo nuevamente.",
+    token: "La autorización de Google falló. Revisa tu ID y secreto de cliente.",
+    profile: "No se pudo cargar tu perfil de Google. Inténtalo nuevamente.",
+    google: "El inicio de sesión con Google falló. Inténtalo nuevamente.",
   };
   const errorMessage = error
     ? (GOOGLE_ERRORS[error] ?? GOOGLE_ERRORS.google)
@@ -45,7 +45,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         CYDEON
       </p>
       <h1 className="mt-3 font-serif text-4xl font-medium text-cream">
-        {mode === "login" ? "Sign in" : "Create account"}
+        {mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
       </h1>
 
       <form action={formAction} className="mt-8 space-y-4">
@@ -54,14 +54,14 @@ export function AuthForm({ mode }: AuthFormProps) {
         {mode === "register" && (
           <div>
             <label htmlFor="name" className={labelClass}>
-              Full name
+              Nombre completo
             </label>
             <input
               id="name"
               name="name"
               required
               autoComplete="name"
-              placeholder="Jane Founder"
+              placeholder="Juan Fundador"
               className={inputClass}
             />
           </div>
@@ -69,7 +69,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
         <div>
           <label htmlFor="email" className={labelClass}>
-            Email
+            Correo electrónico
           </label>
           <input
             id="email"
@@ -77,14 +77,14 @@ export function AuthForm({ mode }: AuthFormProps) {
             type="email"
             required
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder="tú@ejemplo.com"
             className={inputClass}
           />
         </div>
 
         <div>
           <label htmlFor="password" className={labelClass}>
-            Password
+            Contraseña
           </label>
           <input
             id="password"
@@ -92,7 +92,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             type="password"
             required
             autoComplete={mode === "login" ? "current-password" : "new-password"}
-            placeholder={mode === "register" ? "At least 8 characters" : ""}
+            placeholder={mode === "register" ? "Mínimo 8 caracteres" : ""}
             className={inputClass}
           />
         </div>
@@ -100,7 +100,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         {mode === "register" && (
           <div>
             <label htmlFor="confirm" className={labelClass}>
-              Confirm password
+              Confirmar contraseña
             </label>
             <input
               id="confirm"
@@ -127,13 +127,13 @@ export function AuthForm({ mode }: AuthFormProps) {
 
         {verified === "success" && (
           <p role="status" className="border border-goldhair bg-gold/5 px-4 py-3 text-sm text-gold-light">
-            Email verified successfully. You can now sign in.
+            Correo verificado correctamente. Ya puedes iniciar sesión.
           </p>
         )}
 
         {verified === "invalid" && (
           <p role="alert" className="text-sm text-red-300">
-            This verification link is invalid or has expired.
+            Este enlace de verificación no es válido o ha vencido.
           </p>
         )}
 
@@ -145,9 +145,9 @@ export function AuthForm({ mode }: AuthFormProps) {
           {pending ? (
             <Loader2 size={16} className="animate-spin" />
           ) : mode === "login" ? (
-            "Sign in"
+            "Iniciar sesión"
           ) : (
-            "Create account"
+            "Crear cuenta"
           )}
         </button>
       </form>
@@ -155,7 +155,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       <div className="my-6 flex items-center gap-3">
         <span className="h-px flex-1 bg-goldhair" />
         <span className="text-[11px] uppercase tracking-[0.2em] text-gray-soft">
-          or
+          o
         </span>
         <span className="h-px flex-1 bg-goldhair" />
       </div>
@@ -164,7 +164,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         href={next ? `/api/auth/google?next=${encodeURIComponent(next)}` : "/api/auth/google"}
         className="btn btn-ghost h-12 w-full justify-center px-6 text-[12px]"
       >
-        Continue with Google
+        Continuar con Google
       </a>
 
       {errorMessage && (
@@ -175,9 +175,9 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       {mode === "login" && (
         <p className="mt-4 text-center text-sm text-gray">
-          Didn&apos;t get the verification email?{" "}
+          ¿No recibiste el correo de verificación?{" "}
           <Link href="/verify-email" className="text-gold-light hover:underline">
-            Resend it
+            Reenviarlo
           </Link>
         </p>
       )}
@@ -185,16 +185,16 @@ export function AuthForm({ mode }: AuthFormProps) {
       <p className="mt-8 text-center text-sm text-gray">
         {mode === "login" ? (
           <>
-            New here?{" "}
+            ¿Nuevo aquí?{" "}
             <Link href="/register" className="text-gold-light hover:underline">
-              Create an account
+              Crear una cuenta
             </Link>
           </>
         ) : (
           <>
-            Already have an account?{" "}
+            ¿Ya tienes una cuenta?{" "}
             <Link href="/login" className="text-gold-light hover:underline">
-              Sign in
+              Iniciar sesión
             </Link>
           </>
         )}

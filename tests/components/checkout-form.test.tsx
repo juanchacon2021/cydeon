@@ -25,8 +25,8 @@ describe("CheckoutForm", () => {
         defaultEmail="jane@example.com"
       />,
     );
-    expect(screen.getByLabelText(/full name/i)).toHaveValue("Jane Founder");
-    expect(screen.getByLabelText(/email/i)).toHaveValue("jane@example.com");
+    expect(screen.getByLabelText(/nombre completo/i)).toHaveValue("Jane Founder");
+    expect(screen.getByLabelText(/correo electrónico/i)).toHaveValue("jane@example.com");
   });
 
   it("renders the reserve button with the unit total", () => {
@@ -39,7 +39,7 @@ describe("CheckoutForm", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: /reserve your piece/i }),
+      screen.getByRole("button", { name: /reservar tu pieza/i }),
     ).toBeInTheDocument();
   });
 
@@ -52,6 +52,6 @@ describe("CheckoutForm", () => {
         defaultEmail="jane@example.com"
       />,
     );
-    expect(screen.getByRole("button", { name: /sold out/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /agotado/i })).toBeDisabled();
   });
 });

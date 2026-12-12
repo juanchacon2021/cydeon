@@ -8,13 +8,13 @@ function CounterFallback() {
   return (
     <div className="relative w-full max-w-[500px] border border-goldline bg-black/60 px-8 py-8 text-center backdrop-blur-sm">
       <p className="text-[12px] uppercase tracking-[0.24em] text-gold-soft">
-        Available
+        Disponible
       </p>
       <p className="mt-3 font-serif text-5xl font-medium text-gold-metal/50 sm:text-6xl">
         — / 100
       </p>
       <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-gold-soft">
-        Units worldwide
+        Unidades disponibles
       </p>
     </div>
   );
@@ -39,21 +39,21 @@ export function LimitedEdition() {
         {/* Launch info */}
         <Reveal>
           <p className="text-[12px] uppercase tracking-[0.2em] text-gold-soft sm:text-[13px]">
-            First Launch
+            Primer lanzamiento
           </p>
           <h2 className="mt-4 font-serif text-5xl font-medium leading-[1.1] text-cream sm:text-6xl lg:text-[64px]">
-            100 limited
+            100 gorras
             <br />
-            edition caps
+            de edición limitada
           </h2>
           <p className="mt-5 text-[13px] uppercase tracking-[0.16em] text-gold-soft sm:text-[14px]">
-            Once it&apos;s gone, it&apos;s gone forever.
+            Cuando se agoten, se habrán acabado para siempre.
           </p>
           <a
             href="/checkout"
             className="btn btn-ghost mt-7 h-10 w-[150px] px-5 text-[12px]"
           >
-            Learn more
+            Conocer más
             <ArrowRight size={14} strokeWidth={1.5} />
           </a>
         </Reveal>

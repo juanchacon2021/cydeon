@@ -29,7 +29,7 @@ export function Hero() {
             className="animate-hero-in text-[11px] uppercase tracking-[0.24em] text-gold-dim"
             style={{ animationDelay: "0.05s" }}
           >
-            Born to leave a legacy
+            Nacido para dejar un legado
           </p>
           <span
             className="animate-hero-in mt-3 block h-px w-7 bg-gold"
@@ -47,9 +47,9 @@ export function Hero() {
             className="animate-hero-in mt-6 font-serif text-lg leading-snug text-cream sm:text-xl"
             style={{ animationDelay: "0.4s" }}
           >
-            The legend is not created,
+            La leyenda no se crea,
             <br />
-            it&apos;s remembered.
+            se recuerda.
           </p>
 
           {/* Ornamental separator */}
@@ -66,9 +66,9 @@ export function Hero() {
             className="animate-hero-in mt-8 text-[11px] uppercase leading-[1.8] tracking-[0.2em] text-gray"
             style={{ animationDelay: "0.6s" }}
           >
-            The first edition has arrived
+            La primera edición ha llegado
             <br />
-            100 limited edition caps
+            100 gorras de edición limitada
           </p>
 
           <a
@@ -76,7 +76,7 @@ export function Hero() {
             className="btn btn-ghost animate-hero-in mt-9 h-11 w-[188px] px-6 text-[11px]"
             style={{ animationDelay: "0.7s" }}
           >
-            Join the Legacy
+            Únete al legado
             <ArrowRight size={15} strokeWidth={1.5} />
           </a>
         </div>
@@ -95,7 +95,7 @@ export function Hero() {
                 <div className="absolute inset-0 animate-float">
                   <Image
                     src="/images/cydeon-phoenix.png"
-                    alt="CYDEON golden phoenix"
+                    alt="Fénix dorado de CYDEON"
                     fill
                     priority
                     sizes="(max-width: 1023px) 100vw, 56vw"

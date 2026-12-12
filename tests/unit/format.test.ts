@@ -9,9 +9,9 @@ describe("format", () => {
     expect(padNumber(1000)).toBe("1000");
   });
 
-  it("formats USD as whole dollars", () => {
-    expect(formatUsd(249)).toBe("$249");
-    expect(formatUsd(0)).toBe("$0");
-    expect(formatUsd(12345)).toBe("$12,345");
+  it("formats USD with cents", () => {
+    expect(formatUsd(49.99)).toBe("$49.99");
+    expect(formatUsd(0)).toBe("$0.00");
+    expect(formatUsd(12345)).toBe("$12,345.00");
   });
 });

@@ -44,7 +44,7 @@ model Order {
   postalCode               String
   paymentMethod            String
   status                   String    @default("reserved")
-  amountUsd                Int
+  amountUsd                Float
   currency                 String    @default("usd")
   reservationExpiresAt     DateTime?
   stripeCheckoutSessionId  String?   @unique
@@ -54,6 +54,18 @@ model Order {
   paidAt                   DateTime?
   userId                   String?
   user                     User?     @relation(fields: [userId], references: [id])
+
+  paymentReference         String?
+  bcvUsdRate               Float?
+  amountVes                Float?
+  shippingMethod           String?
+  shippingAgency           String?
+  shippingState            String?
+  shippingMunicipality     String?
+  shippingAddress          String?
+  shippingReference        String?
+  nationalId               String?
+  phone                    String?
 }
 
 model StripeEvent {

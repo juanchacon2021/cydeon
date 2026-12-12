@@ -116,7 +116,7 @@ describe("users (integration)", () => {
     await db.order.createMany({
       data: [
         { number: 1, quantity: 2, name: "Buyer", email, country: "US", address: "a", city: "c", postalCode: "1", paymentMethod: "card", amountUsd: 498, status: "paid", userId: user.id },
-        { number: 2, quantity: 1, name: "Buyer", email, country: "US", address: "a", city: "c", postalCode: "1", paymentMethod: "card", amountUsd: 249, status: "reserved", userId: user.id },
+        { number: 2, quantity: 1, name: "Buyer", email, country: "US", address: "a", city: "c", postalCode: "1", paymentMethod: "card", amountUsd: 49.99, status: "reserved", userId: user.id },
       ],
     });
 

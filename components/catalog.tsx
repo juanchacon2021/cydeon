@@ -6,12 +6,12 @@ import { Reveal } from "./reveal";
 import { Parallax } from "./parallax";
 
 const SPECS = [
-  "Premium twill — 100% cotton",
-  "High-density 3D embroidery",
-  "Metallic gold thread",
-  "Premium metal plaque",
-  "Structured visor",
-  "Luxury finishes",
+  "Twill premium — 100% algodón",
+  "Bordado 3D de alta densidad",
+  "Hilo metálico dorado",
+  "Placa metálica premium",
+  "Visera estructurada",
+  "Acabados de lujo",
 ];
 
 export function Catalog() {
@@ -41,15 +41,15 @@ export function Catalog() {
           {/* Product info */}
           <Reveal direction="right" className="order-1 lg:order-2">
             <p className="text-[11px] uppercase tracking-[0.24em] text-gold-soft">
-              Drop 001 · Founder Edition
+              Drop 001 · Edición Founder
             </p>
             <h2 className="mt-4 font-serif text-5xl font-medium leading-none tracking-wide text-gold-metal-shimmer sm:text-6xl">
               Phoenix Gold
             </h2>
 
             <p className="mt-6 max-w-md text-[13px] leading-relaxed text-gray">
-              The first — and only — product of DROP 001. One hundred numbered
-              pieces, each one a collectible from day one, never reproduced.
+              El primer — y único — producto de DROP 001. Cien piezas numeradas,
+              cada una será coleccionable desde el primer día y nunca se reproducirá.
             </p>
 
             <ul className="mt-8 grid max-w-md grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -79,14 +79,14 @@ export function Catalog() {
                 href="/checkout"
                 className="btn btn-ghost h-11 w-[200px] px-6 text-[11px]"
               >
-                Reserve yours
+                Reserva la tuya
                 <ArrowRight size={15} strokeWidth={1.5} />
               </Link>
               <Link
                 href="/product/phoenix-gold"
                 className="text-xs tracking-[0.1em] text-gold-soft transition-colors hover:text-gold-light"
               >
-                View full details →
+                Ver todos los detalles →
               </Link>
             </div>
           </Reveal>

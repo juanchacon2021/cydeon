@@ -53,7 +53,7 @@ export async function seedOrder(
       city: "New York",
       postalCode: "10001",
       paymentMethod: "card",
-      amountUsd: quantity * 249,
+      amountUsd: quantity * 49.99,
       status: input.status ?? "reserved",
       userId: input.userId ?? null,
     },

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 function AdminFallback() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6">
-      <p className="font-serif text-lg tracking-[0.2em] text-gray">Loading…</p>
+      <p className="font-serif text-lg tracking-[0.2em] text-gray">Cargando…</p>
     </div>
   );
 }
@@ -23,16 +23,16 @@ function Forbidden() {
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 text-center">
       <p className="font-serif text-6xl font-medium text-gold-metal">403</p>
       <h1 className="mt-4 font-serif text-2xl font-medium tracking-wide text-cream">
-        Access denied
+        Acceso denegado
       </h1>
       <p className="mt-3 text-sm text-gray">
-        You don&apos;t have permission to view this page.
+        No tienes permiso para ver esta página.
       </p>
       <Link
         href="/"
         className="btn btn-ghost mt-8 h-11 w-[180px] justify-center px-6 text-[11px]"
       >
-        Back to CYDEON
+        Volver a CYDEON
       </Link>
     </div>
   );

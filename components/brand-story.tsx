@@ -12,12 +12,12 @@ export function BrandStory() {
           <div className="px-6 py-16 sm:px-10 lg:px-16 lg:pr-10 lg:py-24">
             <Reveal>
               <p className="text-[12px] uppercase tracking-[0.2em] text-gold-soft sm:text-[13px]">
-                Our Story
+                Nuestra historia
               </p>
               <h2 className="mt-4 font-serif text-4xl font-medium leading-[1.15] text-cream sm:text-5xl lg:text-[54px]">
-                Not just a brand.
+                No es solo una marca.
                 <br />
-                It&apos;s a <span className="text-gold-metal">legacy.</span>
+                Es un <span className="text-gold-metal">legado.</span>
               </h2>
               <p className="mt-6 max-w-[360px] text-[15px] leading-relaxed text-gray sm:text-base">
                 CYDEON nace para quienes no siguen caminos, los crean. Cada
@@ -28,7 +28,7 @@ export function BrandStory() {
                 href="#legacy"
                 className="btn btn-ghost mt-8 h-10 w-[210px] px-5 text-[12px]"
               >
-                Discover our story
+                Conoce nuestra historia
                 <ArrowRight size={14} strokeWidth={1.5} />
               </a>
             </Reveal>
@@ -38,7 +38,7 @@ export function BrandStory() {
           <div className="relative h-[420px] overflow-hidden lg:h-auto lg:min-h-full">
             <Image
               src="/images/cydeon-portal.webp"
-              alt="Monumental portal"
+              alt="Portal monumental"
               fill
               sizes="(max-width: 1023px) 100vw, 26vw"
               className="object-cover object-[50%_55%]"

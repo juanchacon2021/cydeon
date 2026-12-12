@@ -16,13 +16,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cydeon.vercel.app"),
-  title: "CYDEON | Born to Leave a Legacy",
+  title: "CYDEON | Nacido para dejar un legado",
   description:
-    "The legend is not created, it's remembered. Discover CYDEON's exclusive limited edition collection.",
+    "La leyenda no se crea, se recuerda. Descubre la colección exclusiva de edición limitada de CYDEON.",
   openGraph: {
-    title: "CYDEON | Born to Leave a Legacy",
+    title: "CYDEON | Nacido para dejar un legado",
     description:
-      "The legend is not created, it's remembered. Discover CYDEON's exclusive limited edition collection.",
+      "La leyenda no se crea, se recuerda. Descubre la colección exclusiva de edición limitada de CYDEON.",
     type: "website",
     images: [{ url: "/images/cydeon-hero-bg.jpg" }],
   },
@@ -38,7 +38,7 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="es"
       className={`${cormorant.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-black text-cream">

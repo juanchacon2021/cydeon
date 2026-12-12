@@ -120,12 +120,12 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
 
   const revenue = orders.reduce((sum, order) => sum + order.amountUsd, 0);
   const cards = [
-    { label: "Remaining", value: `${inventory.remaining} / ${inventory.total}` },
-    { label: "Units sold", value: String(inventory.sold) },
-    { label: "Orders", value: String(orders.length) },
-    { label: "Customers", value: String(users.length) },
-    { label: "Subscribers", value: String(subscribers.length) },
-    { label: "Revenue", value: formatUsd(revenue) },
+    { label: "Disponibles", value: `${inventory.remaining} / ${inventory.total}` },
+    { label: "Unidades vendidas", value: String(inventory.sold) },
+    { label: "Pedidos", value: String(orders.length) },
+    { label: "Clientes", value: String(users.length) },
+    { label: "Suscriptores", value: String(subscribers.length) },
+    { label: "Ingresos", value: formatUsd(revenue) },
   ];
 
   return (
@@ -134,10 +134,10 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-goldhair pb-6">
           <div>
             <p className="text-[11px] uppercase tracking-[0.3em] text-gold-soft">CYDEON — Admin</p>
-            <h1 className="mt-2 font-serif text-3xl font-medium text-cream">Dashboard</h1>
+            <h1 className="mt-2 font-serif text-3xl font-medium text-cream">Panel</h1>
           </div>
           <form action="/api/auth/logout" method="POST">
-            <button type="submit" className="btn btn-ghost h-9 w-[120px] justify-center px-4 text-[10px]">Log out</button>
+            <button type="submit" className="btn btn-ghost h-9 w-[120px] justify-center px-4 text-[10px]">Cerrar sesión</button>
           </form>
         </header>
 
@@ -153,10 +153,10 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
         <section className="mt-10">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-gold-soft">Performance</p>
-              <h2 className="mt-1 font-serif text-xl font-medium text-cream">Sales — last 14 days</h2>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-gold-soft">Rendimiento</p>
+              <h2 className="mt-1 font-serif text-xl font-medium text-cream">Ventas — últimos 14 días</h2>
             </div>
-            <span className="border border-goldhair px-3 py-1 text-[10px] uppercase tracking-wide text-gold-soft">Units sold</span>
+            <span className="border border-goldhair px-3 py-1 text-[10px] uppercase tracking-wide text-gold-soft">Unidades vendidas</span>
           </div>
           <div className="mt-4 border border-goldline bg-surface p-4">
             <SalesChart sales={sales} />
@@ -165,9 +165,9 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
 
         <nav className="mt-10 flex gap-2 overflow-x-auto border-b border-goldhair" aria-label="Admin sections">
           {([
-            ["orders", `Orders (${orders.length})`],
-            ["customers", `Customers (${users.length})`],
-            ["subscribers", `Subscribers (${subscribers.length})`],
+            ["orders", `Pedidos (${orders.length})`],
+            ["customers", `Clientes (${users.length})`],
+            ["subscribers", `Suscriptores (${subscribers.length})`],
           ] as const).map(([value, label]) => (
             <button
               key={value}
@@ -183,12 +183,12 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
         {tab === "orders" && (
           <section className="mt-6">
             {orders.length === 0 ? (
-              <p className="text-sm text-gray">No orders yet.</p>
+              <p className="text-sm text-gray">Aún no hay pedidos.</p>
             ) : (
               <div className="overflow-x-auto border border-goldline">
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead className="bg-surface text-[11px] uppercase tracking-[0.14em] text-gold-soft">
-                    <tr><th className="px-4 py-3">Number</th><th className="px-4 py-3">Name</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Qty</th><th className="px-4 py-3">Total</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Date</th><th className="px-4 py-3" /></tr>
+                    <tr><th className="px-4 py-3">Número</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Correo</th><th className="px-4 py-3">Cant.</th><th className="px-4 py-3">Total</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3" /></tr>
                   </thead>
                   <tbody className="divide-y divide-goldhair">
                     {orders.map((order) => (
@@ -198,12 +198,12 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
                         <td className="px-4 py-3">{order.email}</td>
                         <td className="px-4 py-3">{order.quantity}</td>
                         <td className="px-4 py-3 tabular-nums">{formatUsd(order.amountUsd)}</td>
-                        <td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-wide ${order.status === "paid" ? "border-gold text-gold-light" : "border-goldhair text-gold-soft"}`}>{order.status}</span></td>
+                        <td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-wide ${order.status === "paid" ? "border-gold text-gold-light" : "border-goldhair text-gold-soft"}`}>{order.status === "paid" ? "Pagado" : order.status === "pending_verification" ? "Pendiente de verificación" : order.status === "reserved" ? "Reservado" : order.status === "cancelled" ? "Cancelado" : order.status}</span></td>
                         <td className="px-4 py-3">{formatDate(order.createdAt)}</td>
                         <td className="px-4 py-3 text-right">
                           {order.status !== "paid" && (
                             <button type="button" onClick={() => setConfirmOrder(order)} className="inline-flex h-9 items-center gap-2 rounded-full border border-goldline bg-gold/10 px-4 text-[10px] uppercase tracking-wide text-gold-light transition hover:border-gold hover:bg-gold/20">
-                              <CreditCard size={14} /> Mark paid
+                              <CreditCard size={14} /> Marcar pagado
                             </button>
                           )}
                         </td>
@@ -218,10 +218,10 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
 
         {tab === "customers" && (
           <section className="mt-6">
-            {users.length === 0 ? <p className="text-sm text-gray">No customers yet.</p> : (
+            {users.length === 0 ? <p className="text-sm text-gray">Aún no hay clientes.</p> : (
               <div className="overflow-x-auto border border-goldline">
                 <table className="w-full min-w-[720px] text-left text-sm">
-                  <thead className="bg-surface text-[11px] uppercase tracking-[0.14em] text-gold-soft"><tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Role</th><th className="px-4 py-3">Orders</th><th className="px-4 py-3">Units</th><th className="px-4 py-3">Spent</th><th className="px-4 py-3">Joined</th></tr></thead>
+                  <thead className="bg-surface text-[11px] uppercase tracking-[0.14em] text-gold-soft"><tr><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Correo</th><th className="px-4 py-3">Rol</th><th className="px-4 py-3">Pedidos</th><th className="px-4 py-3">Unidades</th><th className="px-4 py-3">Gastado</th><th className="px-4 py-3">Se unió</th></tr></thead>
                   <tbody className="divide-y divide-goldhair">
                     {users.map((user) => (
                       <tr key={user.id} className="text-gray"><td className="px-4 py-3 text-cream">{user.name}</td><td className="px-4 py-3">{user.email}</td><td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-wide ${user.role === "admin" ? "border-gold text-gold-light" : "border-goldhair text-gold-soft"}`}>{user.role}</span></td><td className="px-4 py-3">{user.orderCount}</td><td className="px-4 py-3">{user.units}</td><td className="px-4 py-3 tabular-nums">{formatUsd(user.totalSpent)}</td><td className="px-4 py-3">{formatDate(user.createdAt)}</td></tr>
@@ -235,10 +235,10 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
 
         {tab === "subscribers" && (
           <section className="mt-6">
-            {subscribers.length === 0 ? <p className="text-sm text-gray">No subscribers yet.</p> : (
+            {subscribers.length === 0 ? <p className="text-sm text-gray">Aún no hay suscriptores.</p> : (
               <div className="overflow-x-auto border border-goldline">
                 <table className="w-full min-w-[480px] text-left text-sm">
-                  <thead className="bg-surface text-[11px] uppercase tracking-[0.14em] text-gold-soft"><tr><th className="px-4 py-3">Email</th><th className="px-4 py-3">Joined</th></tr></thead>
+                  <thead className="bg-surface text-[11px] uppercase tracking-[0.14em] text-gold-soft"><tr><th className="px-4 py-3">Correo</th><th className="px-4 py-3">Se unió</th></tr></thead>
                   <tbody className="divide-y divide-goldhair">{subscribers.map((subscriber) => <tr key={subscriber.id} className="text-gray"><td className="px-4 py-3 text-cream">{subscriber.email}</td><td className="px-4 py-3">{formatDate(subscriber.createdAt)}</td></tr>)}</tbody>
                 </table>
               </div>
@@ -250,15 +250,15 @@ export function AdminDashboardView({ inventory, orders, subscribers, users, sale
       {confirmOrder && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="payment-confirm-title">
           <div className="relative w-full max-w-md border border-goldline bg-surface p-6 shadow-2xl">
-            <button type="button" aria-label="Close confirmation" onClick={() => setConfirmOrder(null)} className="absolute right-4 top-4 text-gray hover:text-gold-light"><X size={18} /></button>
+            <button type="button" aria-label="Cerrar confirmación" onClick={() => setConfirmOrder(null)} className="absolute right-4 top-4 text-gray hover:text-gold-light"><X size={18} /></button>
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gold bg-gold/10 text-gold-light"><CheckCircle2 size={24} /></div>
-            <h2 id="payment-confirm-title" className="mt-5 font-serif text-2xl text-cream">Confirm payment</h2>
-            <p className="mt-3 text-sm leading-6 text-gray">Mark order <span className="text-gold-light">#{padNumber(confirmOrder.number)}</span> for <span className="text-cream">{confirmOrder.name}</span> as paid for <span className="text-gold-light">{formatUsd(confirmOrder.amountUsd)}</span>?</p>
+            <h2 id="payment-confirm-title" className="mt-5 font-serif text-2xl text-cream">Confirmar pago</h2>
+            <p className="mt-3 text-sm leading-6 text-gray">¿Marcar el pedido <span className="text-gold-light">#{padNumber(confirmOrder.number)}</span> de <span className="text-cream">{confirmOrder.name}</span> como pagado por <span className="text-gold-light">{formatUsd(confirmOrder.amountUsd)}</span>?</p>
             <div className="mt-6 flex justify-end gap-3">
-              <button type="button" onClick={() => setConfirmOrder(null)} className="btn btn-ghost h-10 px-5 text-[10px]">Cancel</button>
+              <button type="button" onClick={() => setConfirmOrder(null)} className="btn btn-ghost h-10 px-5 text-[10px]">Cancelar</button>
               <form action={markOrderPaid} onSubmit={() => setConfirmOrder(null)}>
                 <input type="hidden" name="id" value={confirmOrder.id} />
-                <button type="submit" className="btn btn-solid h-10 justify-center gap-2 px-5 text-[10px]"><Check size={14} /> Confirm paid</button>
+                <button type="submit" className="btn btn-solid h-10 justify-center gap-2 px-5 text-[10px]"><Check size={14} /> Confirmar pago</button>
               </form>
             </div>
           </div>

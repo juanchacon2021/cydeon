@@ -13,13 +13,13 @@ import { CapModel } from "./cap3d/cap-model";
 type View = { label: string; pos: [number, number, number]; target: [number, number, number] };
 
 const VIEWS: View[] = [
-  { label: "Front", pos: [0, 0.35, 3.6], target: [0, 0.18, 0] },
-  { label: "Back", pos: [0, 0.4, -3.6], target: [0, 0.18, 0] },
-  { label: "Left", pos: [-3.6, 0.4, 0], target: [0, 0.18, 0] },
-  { label: "Right", pos: [3.6, 0.4, 0], target: [0, 0.18, 0] },
-  { label: "Top", pos: [0, 3.8, 0.01], target: [0, 0, 0] },
-  { label: "Bottom", pos: [0, -3.8, 0.01], target: [0, 0, 0] },
-  { label: "Reset", pos: [2.2, 1.2, 3.4], target: [0, 0.15, 0] },
+  { label: "Frontal", pos: [0, 0.35, 3.6], target: [0, 0.18, 0] },
+  { label: "Trasera", pos: [0, 0.4, -3.6], target: [0, 0.18, 0] },
+  { label: "Izquierda", pos: [-3.6, 0.4, 0], target: [0, 0.18, 0] },
+  { label: "Derecha", pos: [3.6, 0.4, 0], target: [0, 0.18, 0] },
+  { label: "Superior", pos: [0, 3.8, 0.01], target: [0, 0, 0] },
+  { label: "Inferior", pos: [0, -3.8, 0.01], target: [0, 0, 0] },
+  { label: "Restablecer", pos: [2.2, 1.2, 3.4], target: [0, 0.15, 0] },
 ];
 
 export default function Cap3D() {

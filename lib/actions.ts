@@ -20,6 +20,7 @@ import { randomBytes } from "node:crypto";
 import { isValidEmail, sanitizeText } from "./validate";
 import { rateLimit } from "./rate-limit";
 import { createCheckoutSession } from "./stripe";
+import { getBcvUsdRate, getCustomerRegion } from "./location";
 
 export type SubscribeState = {
   status?: "success" | "error";
@@ -56,28 +57,28 @@ export async function subscribe(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
 
   if (!email) {
-    return { status: "error", message: "Please enter your email." };
+    return { status: "error", message: "Ingresa tu correo electrónico." };
   }
 
   if (!isValidEmail(email)) {
-    return { status: "error", message: "Please enter a valid email." };
+    return { status: "error", message: "Ingresa un correo electrónico válido." };
   }
 
   const rl = rateLimit(`subscribe:${email}`, 5, 60 * 60 * 1000);
   if (!rl.ok) {
-    return { status: "error", message: "Too many requests. Please try again later." };
+    return { status: "error", message: "Demasiadas solicitudes. Por favor intenta de nuevo más tarde." };
   }
 
   try {
     await addSubscriber(email);
   } catch (error) {
     if (error instanceof Error && error.message === "DUPLICATE") {
-      return { status: "success", message: "You are already on the list." };
+      return { status: "success", message: "Ya estás en la lista." };
     }
-    return { status: "error", message: "Something went wrong. Please try again." };
+    return { status: "error", message: "Algo salió mal. Por favor intenta de nuevo." };
   }
 
-  return { status: "success", message: "Thank you for joining the legacy." };
+  return { status: "success", message: "Gracias por unirte a la legión." };
 }
 
 // --- Email verification ---
@@ -96,12 +97,12 @@ async function sendVerificationEmail(email: string, token: string): Promise<void
       body: JSON.stringify({
         from: process.env.RESEND_FROM_EMAIL ?? "CYDEON <onboarding@resend.dev>",
         to: [email],
-        subject: "Verify your CYDEON account",
-        html: `<p>Welcome to CYDEON.</p><p><a href="${verificationUrl}">Verify my email</a></p><p>This link expires in 24 hours.</p>`,
+        subject: "Verifica tu cuenta de CYDEON",
+        html: `<p>Bienvenido a CYDEON.</p><p><a href="${verificationUrl}">Verificar mi correo</a></p><p>Este enlace expira en 24 horas.</p>`,
       }),
     });
   } else if (process.env.NODE_ENV === "development") {
-    console.log(`[CYDEON] Email verification link for ${email}: ${verificationUrl}`);
+    console.log(`[CYDEON] Enlace de verificación de correo para ${email}: ${verificationUrl}`);
   }
 }
 
@@ -112,12 +113,12 @@ export async function resendVerification(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
 
   if (!isValidEmail(email)) {
-    return { status: "error", message: "Please enter a valid email." };
+    return { status: "error", message: "Por favor ingresa un correo electrónico válido." };
   }
 
   const rl = rateLimit(`resend:${email}`, 3, 60 * 60 * 1000);
   if (!rl.ok) {
-    return { status: "error", message: "Too many requests. Please try again later." };
+    return { status: "error", message: "Demasiadas solicitudes. Por favor intenta de nuevo más tarde." };
   }
 
   const user = await getUserByEmail(email);
@@ -127,19 +128,19 @@ export async function resendVerification(
     return {
       status: "success",
       message:
-        "If an account exists for that email, a new verification link is on its way.",
+        "Si existe una cuenta para ese correo, se ha enviado un nuevo enlace de verificación.",
     };
   }
 
   if (user.emailVerified) {
-    return { status: "success", message: "That email is already verified — you can sign in." };
+    return { status: "success", message: "Ese correo ya está verificado — puedes iniciar sesión." };
   }
 
   const token = randomBytes(32).toString("hex");
   await setEmailVerificationToken(user.id, token);
   await sendVerificationEmail(email, token);
 
-  return { status: "success", message: "Verification email sent. Check your inbox." };
+  return { status: "success", message: "Correo de verificación enviado. Revisa tu bandeja de entrada." };
 }
 
 // --- Auth ---
@@ -154,26 +155,26 @@ export async function register(
   const confirm = String(formData.get("confirm") ?? "");
 
   if (!name || name.length < 2) {
-    return { status: "error", message: "Please enter your full name." };
+    return { status: "error", message: "Por favor ingresa tu nombre completo." };
   }
   if (!isValidEmail(email)) {
-    return { status: "error", message: "Please enter a valid email." };
+    return { status: "error", message: "Por favor ingresa un correo electrónico válido." };
   }
   if (password.length < 8) {
-    return { status: "error", message: "Password must be at least 8 characters." };
+    return { status: "error", message: "La contraseña debe tener al menos 8 caracteres." };
   }
   if (password !== confirm) {
-    return { status: "error", message: "Passwords do not match." };
+    return { status: "error", message: "Las contraseñas no coinciden." };
   }
 
   const rl = rateLimit(`register:${email}`, 5, 60 * 60 * 1000);
   if (!rl.ok) {
-    return { status: "error", message: "Too many sign-up attempts. Please try again later." };
+    return { status: "error", message: "Demasiados intentos de registro. Por favor intenta de nuevo más tarde." };
   }
 
   const existing = await getUserByEmail(email);
   if (existing) {
-    return { status: "error", message: "An account with this email already exists." };
+    return { status: "error", message: "Ya existe una cuenta con este correo electrónico." };
   }
 
   const passwordHash = await hashPassword(password);
@@ -184,7 +185,7 @@ export async function register(
 
   return {
     status: "success",
-    message: "Account created. Check your email and verify it before signing in.",
+    message: "Cuenta creada. Revisa tu correo electrónico y verifica tu cuenta antes de iniciar sesión.",
   };
 }
 
@@ -196,31 +197,31 @@ export async function login(
   const password = String(formData.get("password") ?? "");
 
   if (!isValidEmail(email) || !password) {
-    return { status: "error", message: "Invalid email or password." };
+    return { status: "error", message: "Correo electrónico o contraseña inválidos." };
   }
 
   const rl = rateLimit(`login:${email}`, 10, 15 * 60 * 1000);
   if (!rl.ok) {
     return {
       status: "error",
-      message: `Too many sign-in attempts. Try again in ${rl.retryAfterSec}s.`,
+      message: `Demasiados intentos de inicio de sesión. Intenta de nuevo en ${rl.retryAfterSec}s.`,
     };
   }
 
   const user = await getUserByEmail(email);
   if (!user || !user.passwordHash) {
-    return { status: "error", message: "Invalid email or password." };
+    return { status: "error", message: "Correo electrónico o contraseña inválidos." };
   }
 
   const ok = await verifyPassword(password, user.passwordHash);
   if (!ok) {
-    return { status: "error", message: "Invalid email or password." };
+    return { status: "error", message: "Correo electrónico o contraseña inválidos." };
   }
 
   if (!user.emailVerified) {
     return {
       status: "error",
-      message: "Please verify your email address before signing in.",
+      message: "Por favor verifica tu dirección de correo electrónico antes de iniciar sesión.",
     };
   }
 
@@ -237,15 +238,15 @@ export async function placeOrder(
 ): Promise<PlaceOrderState> {
   return withSession(async (user) => {
     if (!user) {
-      return { status: "error", message: "Please sign in to place your order." };
+      return { status: "error", message: "Por favor inicia sesión para realizar tu pedido." };
     }
     if (user.role === "admin") {
-      return { status: "error", message: "Admins cannot place orders." };
+      return { status: "error", message: "Los administradores no pueden realizar pedidos." };
     }
     if (!user.emailVerified) {
       return {
         status: "error",
-        message: "Please verify your email before placing your order.",
+        message: "Por favor verifica tu correo electrónico antes de realizar tu pedido.",
       };
     }
     const userId = user.id;
@@ -256,47 +257,104 @@ export async function placeOrder(
   const address = sanitizeText(String(formData.get("address") ?? ""), 200);
   const city = sanitizeText(String(formData.get("city") ?? ""), 100);
   const postalCode = sanitizeText(String(formData.get("postalCode") ?? ""), 20);
-  const paymentMethod = formData.get("paymentMethod") === "paypal" ? "paypal" : "card";
+  const nationalId = sanitizeText(String(formData.get("nationalId") ?? ""), 20);
+  const phone = sanitizeText(String(formData.get("phone") ?? ""), 30);
+  const state = sanitizeText(String(formData.get("state") ?? ""), 100);
+  const municipality = sanitizeText(String(formData.get("municipality") ?? ""), 100);
+  const shippingMethod = sanitizeText(String(formData.get("shippingMethod") ?? "us_delivery"), 30);
+  const shippingAgency = sanitizeText(String(formData.get("shippingAgency") ?? ""), 150);
+  const shippingReference = sanitizeText(String(formData.get("shippingReference") ?? ""), 300);
+  const paymentReference = sanitizeText(String(formData.get("paymentReference") ?? ""), 100);
+  const paymentMethod = sanitizeText(String(formData.get("paymentMethod") ?? "card"), 30);
   const quantity = Number.parseInt(String(formData.get("quantity") ?? "1"), 10);
+  const region = await getCustomerRegion();
+  const bcvUsdRate = region === "VE" ? await getBcvUsdRate() : null;
 
-  if (!name || !email || !country || !address || !city || !postalCode) {
-    return { status: "error", message: "Please complete all required fields." };
+  if (!name || !email) {
+    return { status: "error", message: "Completa todos los campos obligatorios." };
   }
 
   if (!isValidEmail(email)) {
-    return { status: "error", message: "Please enter a valid email address." };
+    return { status: "error", message: "Ingresa un correo electrónico válido." };
   }
 
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > PRODUCT.maxPerOrder) {
-    return {
-      status: "error",
-      message: `You may order between 1 and ${PRODUCT.maxPerOrder} pieces.`,
-    };
+    return { status: "error", message: `Puedes solicitar entre 1 y ${PRODUCT.maxPerOrder} piezas.` };
   }
 
-  if (paymentMethod !== "card") {
-    return { status: "error", message: "Only card payments are available currently." };
+  if (region === "US" && (!country || !address || !city || !postalCode)) {
+    return { status: "error", message: "Completa todos los datos de envío." };
+  }
+
+  if (region === "VE") {
+    if (!nationalId || !phone || !state) {
+      return { status: "error", message: "Completa cédula, teléfono y estado." };
+    }
+
+    if (!["pagomovil", "transferencia", "binance", "zelle"].includes(paymentMethod)) {
+      return { status: "error", message: "Selecciona un método de pago venezolano válido." };
+    }
+
+    if (!paymentReference) {
+      return { status: "error", message: "Ingresa la referencia o comprobante del pago." };
+    }
+
+    if (shippingMethod === "agency") {
+      if (!address && shippingAgency) {
+        // The agency option doesn't require a street address.
+      }
+      if (!shippingAgency) {
+        return { status: "error", message: "Selecciona la agencia MRW." };
+      }
+    } else if (!municipality || !address || !shippingReference) {
+      return { status: "error", message: "Completa municipio, dirección y referencia de ubicación." };
+    }
+  } else if (paymentMethod !== "card") {
+    return { status: "error", message: "En Estados Unidos usa el pago seguro con tarjeta." };
   }
 
   let order;
   try {
+    const amountUsd = quantity * PRODUCT.priceUsd;
+    const amountVes = bcvUsdRate ? amountUsd * bcvUsdRate : undefined;
+    const shippingAddressForOrder = region === "VE" && shippingMethod === "agency"
+      ? `Retiro MRW: ${shippingAgency}`
+      : address;
+
     order = await createOrder({
       name,
       email,
-      country,
-      address,
-      city,
-      postalCode,
+      country: region === "VE" ? "Venezuela" : country,
+      address: shippingAddressForOrder,
+      city: city || state,
+      postalCode: postalCode === "N/A" ? "" : postalCode,
       paymentMethod,
       quantity,
       userId,
+      status: region === "VE" ? "pending_verification" : "reserved",
+      paymentReference: region === "VE" ? paymentReference : undefined,
+      bcvUsdRate: region === "VE" ? bcvUsdRate ?? undefined : undefined,
+      amountVes: region === "VE" ? amountVes : undefined,
+      shippingMethod,
+      shippingAgency: region === "VE" ? shippingAgency : undefined,
+      shippingState: region === "VE" ? state : undefined,
+      shippingMunicipality: region === "VE" ? municipality : undefined,
+      shippingAddress: region === "VE" ? shippingAddressForOrder : undefined,
+      shippingReference: region === "VE" ? shippingReference : undefined,
+      nationalId: region === "VE" ? nationalId : undefined,
+      phone: region === "VE" ? phone : undefined,
     });
   } catch (error) {
     if (error instanceof Error && error.message === "SOLD_OUT") {
-      return { status: "error", message: "This drop is sold out." };
+      return { status: "error", message: "Este lanzamiento está agotado." };
     }
-    return { status: "error", message: "Something went wrong. Please try again." };
+    return { status: "error", message: "Algo salió mal. Por favor intenta de nuevo." };
   }
+
+    if (region === "VE") {
+      revalidatePath("/");
+      redirect(`/order/${order.id}?payment=pending`);
+    } 
 
     // Create a checkout session for the order
     try {
@@ -322,7 +380,7 @@ export async function placeOrder(
       if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
       return {
         status: "error" as const,
-        message: "Payment could not be started. Please try again.",
+        message: "El pago no pudo ser iniciado. Por favor intenta de nuevo.",
       };
     }
   });

@@ -17,7 +17,7 @@ const orders = [
     name: "Alice",
     email: "alice@example.com",
     quantity: 1,
-    amountUsd: 249,
+    amountUsd: 49.99,
     status: "reserved",
     createdAt: "2026-12-01T00:00:00.000Z",
   },
@@ -41,11 +41,11 @@ const users = [
     role: "customer",
     orderCount: 1,
     units: 1,
-    totalSpent: 249,
+    totalSpent: 49.99,
     createdAt: "2026-12-01T00:00:00.000Z",
   },
 ];
-const sales = [{ date: "2026-12-01", count: 1, revenue: 249 }];
+const sales = [{ date: "2026-12-01", count: 1, revenue: 49.99 }];
 
 function renderDashboard() {
   return render(
@@ -62,9 +62,9 @@ function renderDashboard() {
 describe("AdminDashboardView", () => {
   it("shows summary cards and the sales chart", () => {
     renderDashboard();
-    expect(screen.getByText(/dashboard/i)).toBeInTheDocument();
+    expect(screen.getByText(/panel/i)).toBeInTheDocument();
     expect(screen.getByText("98 / 100")).toBeInTheDocument();
-    expect(screen.getByText("Orders")).toBeInTheDocument();
+    expect(screen.getByText(/Pedidos \(2\)/)).toBeInTheDocument();
   });
 
   it("starts on the Orders tab", () => {
@@ -74,31 +74,30 @@ describe("AdminDashboardView", () => {
 
   it("switches to the Customers tab", async () => {
     renderDashboard();
-    await userEvent.click(screen.getByRole("button", { name: /customers/i }));
-    // "Spent" is a Customers-table-only header.
-    expect(screen.getByText("Spent")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /clientes/i }));
+    expect(screen.getByText("Gastado")).toBeInTheDocument();
   });
 
   it("switches to the Subscribers tab", async () => {
     renderDashboard();
-    await userEvent.click(screen.getByRole("button", { name: /subscribers/i }));
+    await userEvent.click(screen.getByRole("button", { name: /suscriptores/i }));
     expect(screen.getByText("sub@example.com")).toBeInTheDocument();
   });
 
   it("opens a confirmation modal when marking an order paid", async () => {
     renderDashboard();
-    await userEvent.click(screen.getByRole("button", { name: /mark paid/i }));
+    await userEvent.click(screen.getByRole("button", { name: /marcar pagado/i }));
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeInTheDocument();
-    expect(within(dialog).getByText(/confirm payment/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/confirmar pago/i)).toBeInTheDocument();
     expect(within(dialog).getByText("Alice")).toBeInTheDocument();
   });
 
   it("closes the confirmation modal on cancel", async () => {
     renderDashboard();
-    await userEvent.click(screen.getByRole("button", { name: /mark paid/i }));
-    await userEvent.click(screen.getByRole("button", { name: /cancel/i }));
+    await userEvent.click(screen.getByRole("button", { name: /marcar pagado/i }));
+    await userEvent.click(screen.getByRole("button", { name: /cancelar/i }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

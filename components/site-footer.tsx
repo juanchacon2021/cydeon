@@ -4,30 +4,30 @@ import { PhoenixLogo } from "./phoenix-logo";
 
 const COLUMNS = [
 	{
-		title: "SHOP",
+		title: "TIENDA",
 		links: [
-			{ label: "All Products", href: "/product/phoenix-gold" },
-			{ label: "Limited Edition", href: "/product/phoenix-gold" },
-			{ label: "Accessories", href: "/#access" },
+			{ label: "Todos los productos", href: "/product/phoenix-gold" },
+			{ label: "Edición limitada", href: "/product/phoenix-gold" },
+			{ label: "Accesorios", href: "/#access" },
 		],
 	},
 	{
-		title: "COMPANY",
+		title: "EMPRESA",
 		links: [
-			{ label: "Our Story", href: "/#our-story" },
-			{ label: "Legacy", href: "/#legacy" },
-			{ label: "Access", href: "/#access" },
-			{ label: "Contact", href: "/#contact" },
+			{ label: "Nuestra historia", href: "/#our-story" },
+			{ label: "Legado", href: "/#legacy" },
+			{ label: "Acceso", href: "/#access" },
+			{ label: "Contacto", href: "/#contact" },
 		],
 	},
 	{
-		title: "SUPPORT",
+		title: "AYUDA",
 		links: [
-			{ label: "Shipping & Returns", href: "/legal/shipping-returns" },
-			{ label: "FAQ", href: "/legal/faq" },
-			{ label: "Privacy Policy", href: "/legal/privacy-policy" },
-			{ label: "Cookie Policy", href: "/legal/cookie-policy" },
-			{ label: "Terms & Conditions", href: "/legal/terms-conditions" },
+			{ label: "Envíos y devoluciones", href: "/legal/shipping-returns" },
+			{ label: "Preguntas frecuentes", href: "/legal/faq" },
+			{ label: "Privacidad", href: "/legal/privacy-policy" },
+			{ label: "Política de cookies", href: "/legal/cookie-policy" },
+			{ label: "Términos y condiciones", href: "/legal/terms-conditions" },
 		],
 	},
 ];
@@ -74,7 +74,7 @@ export async function SiteFooter() {
 					<div>
 						<PhoenixLogo width={84} height={84} />
 						<p className="mt-4 text-[12px] uppercase tracking-[0.18em] text-gold-soft">
-							Born to leave a legacy
+							Nacidos para dejar un legado
 						</p>
 						<div className="mt-6 flex items-center gap-4">
 							{SOCIALS.map((social) => (
@@ -91,7 +91,7 @@ export async function SiteFooter() {
 							))}
 							<a
 								href="mailto:contact@cydeon.com"
-								aria-label="Email"
+								aria-label="Correo electrónico"
 								className="text-gold-soft transition-colors hover:text-gold-light"
 							>
 								<Mail size={18} strokeWidth={1.4} />
@@ -142,14 +142,14 @@ export async function SiteFooter() {
 
 				<div className="mt-14 border-t border-goldhair pt-6">
 					<p className="text-center text-[12px] tracking-[0.18em] text-gold-soft">
-						© {copyrightYear} CYDEON. ALL RIGHTS RESERVED.
+						© {copyrightYear} CYDEON. TODOS LOS DERECHOS RESERVADOS.
 						<a
 							href="https://wa.me/584120754296"
 							target="_blank"
 							rel="noopener noreferrer"
 							className="ml-3 text-gold-soft transition-colors hover:text-gold-light"
 						>
-							DEVELOPED BY JUAN CHACÓN
+							DESARROLLADO POR JUAN CHACÓN
 						</a>
 					</p>
 				</div>

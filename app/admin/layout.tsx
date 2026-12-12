@@ -24,7 +24,7 @@ export default function AdminLayout({
             href="/"
             className="text-xs text-gray transition-colors hover:text-gold-light"
           >
-            ← Back to site
+            ← Volver al sitio
           </Link>
         </div>
       </header>

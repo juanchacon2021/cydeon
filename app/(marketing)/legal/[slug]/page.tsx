@@ -7,7 +7,7 @@ type LegalPage = { title: string; updated: string; sections: { heading: string; 
 
 const PAGES: Record<string, LegalPage> = {
   "shipping-returns": {
-    title: "Shipping & Returns",
+    title: "Envíos y devoluciones",
     updated: "2026-01-01",
     sections: [
       {
@@ -152,7 +152,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  return { title: `${PAGES[slug]?.title ?? "Legal"} — CYDEON` };
+  return { title: `${PAGES[slug]?.title ?? "Información legal"} — CYDEON` };
 }
 
 function LegalPageFallback() {
@@ -183,7 +183,7 @@ async function LegalPageContent({
         href="/"
         className="text-xs tracking-[0.1em] text-gray-soft transition-colors hover:text-gold-light"
       >
-        ← Back to CYDEON
+        ← Volver a CYDEON
       </Link>
       <h1 className="mt-6 font-serif text-4xl font-medium text-cream">
         {page.title}

@@ -22,6 +22,18 @@ export type NewOrderInput = {
   paymentMethod: string;
   quantity: number;
   userId?: string;
+  status?: string;
+  paymentReference?: string;
+  bcvUsdRate?: number;
+  amountVes?: number;
+  shippingMethod?: string;
+  shippingAgency?: string;
+  shippingState?: string;
+  shippingMunicipality?: string;
+  shippingAddress?: string;
+  shippingReference?: string;
+  nationalId?: string;
+  phone?: string;
 };
 
 export async function getInventory(): Promise<Inventory> {
@@ -35,7 +47,7 @@ export async function getInventory(): Promise<Inventory> {
     `;
 
     return db.order.aggregate({
-      where: { status: { in: ["reserved", "pending", "paid"] } },
+      where: { status: { in: ["reserved", "pending", "pending_verification", "paid"] } },
       _sum: { quantity: true },
     });
   });
@@ -72,7 +84,7 @@ export async function createOrder(input: NewOrderInput) {
 
             const aggregate = await tx.order.aggregate({
               where: {
-                status: { in: ["reserved", "pending", "paid"] },
+                status: { in: ["reserved", "pending", "pending_verification", "paid"] },
               },
               _sum: { quantity: true },
             });
@@ -95,11 +107,22 @@ export async function createOrder(input: NewOrderInput) {
                 city: input.city,
                 postalCode: input.postalCode,
                 paymentMethod: input.paymentMethod,
-                status: "reserved",
+                status: input.status ?? "reserved",
                 amountUsd: input.quantity * PRODUCT.priceUsd,
                 currency: "usd",
+                paymentReference: input.paymentReference,
+                bcvUsdRate: input.bcvUsdRate,
+                amountVes: input.amountVes,
+                shippingMethod: input.shippingMethod,
+                shippingAgency: input.shippingAgency,
+                shippingState: input.shippingState,
+                shippingMunicipality: input.shippingMunicipality,
+                shippingAddress: input.shippingAddress,
+                shippingReference: input.shippingReference,
                 reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
                 userId: input.userId ?? null,
+                nationalId: input.nationalId,
+                phone: input.phone,
               },
             });
           },
@@ -145,7 +168,7 @@ export async function confirmStripePayment(params: {
       if (!order) throw new Error("ORDER_NOT_FOUND");
 
       if (
-        params.amountReceivedCents !== order.amountUsd * 100 ||
+        params.amountReceivedCents !== Math.round(order.amountUsd * 100) ||
         params.currency.toLowerCase() !== "usd"
       ) {
         throw new Error("PAYMENT_AMOUNT_MISMATCH");
@@ -248,7 +271,7 @@ export async function failOrCancelOrder(params: {
       });
 
       await tx.order.updateMany({
-        where: { id: params.orderId, status: { in: ["reserved", "pending"] } },
+        where: { id: params.orderId, status: { in: ["reserved", "pending", "pending_verification"] } },
         data: { status: params.status },
       });
 

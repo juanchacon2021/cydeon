@@ -32,21 +32,21 @@ describe("AuthForm", () => {
 
   it("renders the login form", () => {
     render(<AuthForm mode="login" />);
-    expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /iniciar sesión/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/correo electrónico/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/contraseña/i)).toBeInTheDocument();
   });
 
   it("renders the register form with the extra fields", () => {
     render(<AuthForm mode="register" />);
-    expect(screen.getByRole("heading", { name: /create account/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /crear cuenta/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/nombre completo/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/confirmar contraseña/i)).toBeInTheDocument();
   });
 
   it("shows a resend-verification link on the login form", () => {
     render(<AuthForm mode="login" />);
-    expect(screen.getByRole("link", { name: /resend it/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /reenviarlo/i })).toHaveAttribute(
       "href",
       "/verify-email",
     );
@@ -55,12 +55,12 @@ describe("AuthForm", () => {
   it("shows a success banner when ?verified=success", () => {
     searchParams.set("verified", "success");
     render(<AuthForm mode="login" />);
-    expect(screen.getByText(/email verified successfully/i)).toBeInTheDocument();
+    expect(screen.getByText(/correo verificado correctamente/i)).toBeInTheDocument();
   });
 
   it("shows an error when the verification link is invalid", () => {
     searchParams.set("verified", "invalid");
     render(<AuthForm mode="login" />);
-    expect(screen.getByText(/invalid or has expired/i)).toBeInTheDocument();
+    expect(screen.getByText(/no es válido o ha vencido/i)).toBeInTheDocument();
   });
 });

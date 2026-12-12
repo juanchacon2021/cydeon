@@ -4,16 +4,17 @@ import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout-form";
 import { getInventory } from "@/lib/orders";
 import { withSession } from "@/lib/users";
+import { getBcvUsdRate, getCustomerRegion } from "@/lib/location";
 
 export const metadata: Metadata = {
-  title: "Checkout — CYDEON",
+  title: "Pago — CYDEON",
 };
 
 function CheckoutFallback() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6">
       <p className="font-serif text-lg tracking-[0.2em] text-gray">
-        Preparing checkout…
+        Preparando tu pago…
       </p>
     </div>
   );
@@ -26,6 +27,8 @@ async function Checkout() {
     if (!user.emailVerified) redirect("/verify-email");
 
     const inventory = await getInventory();
+    const region = await getCustomerRegion();
+    const bcvUsdRate = region === "VE" ? await getBcvUsdRate() : null;
 
     return (
       <CheckoutForm
@@ -33,6 +36,8 @@ async function Checkout() {
         soldOut={inventory.soldOut}
         defaultName={user.name}
         defaultEmail={user.email}
+        region={region}
+        bcvUsdRate={bcvUsdRate}
       />
     );
   });

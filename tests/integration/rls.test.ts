@@ -19,7 +19,7 @@ async function seedUserAndOrder(prefix: string) {
       city: "x",
       postalCode: "1",
       paymentMethod: "card",
-      amountUsd: 249,
+      amountUsd: 49.99,
       userId: user.id,
     },
   });

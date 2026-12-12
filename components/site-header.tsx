@@ -6,12 +6,12 @@ import { LogOut, Menu, ShoppingBag, User, X } from "lucide-react";
 import { PhoenixLogo } from "./phoenix-logo";
 
 const NAV = [
-	{ label: "HOME", href: "#home", active: true },
-	{ label: "OUR STORY", href: "#our-story", active: false },
-	{ label: "LEGACY", href: "#legacy", active: false },
-	{ label: "COLLECTION", href: "#collection", active: false },
-	{ label: "ACCESS", href: "#access", active: false },
-	{ label: "CONTACT", href: "#contact", active: false },
+	{ label: "INICIO", href: "#home", active: true },
+	{ label: "NUESTRA HISTORIA", href: "#our-story", active: false },
+	{ label: "LEGADO", href: "#legacy", active: false },
+	{ label: "COLECCIÓN", href: "#collection", active: false },
+	{ label: "ACCESO", href: "#access", active: false },
+	{ label: "CONTACTO", href: "#contact", active: false },
 ];
 
 type SessionUser = { name: string; email: string; role: string };
@@ -42,7 +42,7 @@ export function SiteHeader() {
 		<header className="sticky top-0 z-50 border-b border-goldhair bg-black/95 backdrop-blur-sm">
 			<div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-6 px-6 sm:px-10 lg:px-16">
 				{/* Logo */}
-				<Link href="/" aria-label="CYDEON — home" className="shrink-0">
+				<Link href="/" aria-label="CYDEON — inicio" className="shrink-0">
 					<PhoenixLogo width={64} height={64} priority />
 				</Link>
 
@@ -79,7 +79,7 @@ export function SiteHeader() {
 								className="hidden items-center gap-2 text-[12px] tracking-[0.1em] text-mist transition-colors hover:text-gold-light md:flex"
 							>
 								<User size={16} strokeWidth={1.4} />
-								<span>Hi, {firstName}</span>
+								<span>Hola, {firstName}</span>
 							</Link>
 							<form
 								action="/api/auth/logout"
@@ -90,7 +90,7 @@ export function SiteHeader() {
 									type="submit"
 									className="btn btn-ghost h-9 px-5 text-[12px]"
 								>
-									Log out
+									Cerrar sesión
 								</button>
 							</form>
 						</>
@@ -100,20 +100,20 @@ export function SiteHeader() {
 								href="/login"
 								className="hidden text-[12px] tracking-[0.1em] text-mist transition-colors hover:text-gold-light md:inline-flex"
 							>
-								Sign in
+								Iniciar sesión
 							</Link>
 							<a
 								href="#access"
 								className="btn btn-ghost hidden h-9 px-5 text-[12px] xl:inline-flex"
 							>
-								Join the Legacy
+								Únete al legado
 							</a>
 						</>
 					)}
 
 					<Link
 						href="/product/phoenix-gold"
-						aria-label="Shop the drop"
+						aria-label="Ver la colección"
 						className="flex items-center gap-1.5 text-gold-soft transition-colors hover:text-gold-light"
 					>
 						<ShoppingBag size={19} strokeWidth={1.4} />
@@ -121,7 +121,7 @@ export function SiteHeader() {
 
 					<button
 						type="button"
-						aria-label="Toggle menu"
+						aria-label="Abrir o cerrar el menú"
 						onClick={() => setOpen((v) => !v)}
 						className="text-gold-soft transition-colors hover:text-gold-light lg:hidden"
 					>
@@ -157,7 +157,7 @@ export function SiteHeader() {
 									onClick={() => setOpen(false)}
 									className="text-sm tracking-[0.12em] text-mist"
 								>
-									{user.role === "admin" ? "Admin panel" : "My account"}
+									{user.role === "admin" ? "Panel administrativo" : "Mi cuenta"}
 								</Link>
 								<form action="/api/auth/logout" method="POST">
 									<button
@@ -165,7 +165,7 @@ export function SiteHeader() {
 										className="btn btn-ghost h-10 w-full justify-center px-5 text-[11px]"
 									>
 										<LogOut size={15} strokeWidth={1.5} />
-										Log out
+										Cerrar sesión
 									</button>
 								</form>
 							</>
@@ -176,14 +176,14 @@ export function SiteHeader() {
 									onClick={() => setOpen(false)}
 									className="text-sm tracking-[0.12em] text-mist"
 								>
-									Sign in
+									Iniciar sesión
 								</Link>
 								<a
 									href="#access"
 									onClick={() => setOpen(false)}
 									className="btn btn-ghost h-10 justify-center px-5 text-[11px]"
 								>
-									Join the Legacy
+									Únete al legado
 								</a>
 							</>
 						)}

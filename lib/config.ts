@@ -6,26 +6,26 @@ export const PRODUCT = {
   edition: "Founder Edition",
   // Launch price is TBD per the brief ("USD está en veremos"). Set the final
   // price here — it is used across the store and checkout.
-  priceUsd: 249,
+  priceUsd: 49.99,
   totalUnits: 100,
   maxPerOrder: 3,
 } as const;
 
 export const PRODUCT_SPECS: string[] = [
-  "Premium Twill — 100% cotton",
-  "High-density 3D embroidery",
-  "Metallic gold thread",
-  "Premium metal plaque",
-  "Engraved metal closure",
-  "Structured visor",
-  "Custom CYDEON interior",
-  "Luxury finishes",
+  "Twill premium — 100% algodón",
+  "Bordado 3D de alta densidad",
+  "Hilo metálico dorado",
+  "Placa metálica premium",
+  "Cierre metálico grabado",
+  "Visera estructurada",
+  "Interior personalizado CYDEON",
+  "Acabados de lujo",
 ];
 
 export const BOX_INCLUDES: string[] = [
-  "Premium CYDEON box",
-  "Protective dust bag",
-  "Certificate of authenticity",
-  "Exclusive number (001/100 – 100/100)",
-  "Founder Edition card",
+  "Caja premium CYDEON",
+  "Bolsa protectora",
+  "Certificado de autenticidad",
+  "Número exclusivo (001/100 – 100/100)",
+  "Tarjeta Founder Edition",
 ];

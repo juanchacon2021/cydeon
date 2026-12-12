@@ -17,7 +17,7 @@ export function Newsletter() {
         {/* Left — message */}
         <div>
           <p className="text-[11px] uppercase tracking-[0.24em] text-gold-soft">
-            Be part of something
+            Sé parte de algo
           </p>
           <p className="mt-2 font-serif text-3xl font-medium text-gold-metal sm:text-4xl">
             Bigger
@@ -46,8 +46,8 @@ export function Newsletter() {
                   type="email"
                   name="email"
                   required
-                  placeholder="Your email"
-                  aria-label="Email address"
+                  placeholder="Tu correo"
+                  aria-label="Correo electrónico"
                   className="h-11 w-full border border-goldline bg-black px-4 text-sm text-gray placeholder:text-gray-soft focus:border-gold focus:outline-none"
                 />
                 <button
@@ -59,7 +59,7 @@ export function Newsletter() {
                     <Loader2 size={15} className="animate-spin" />
                   ) : (
                     <>
-                      Join
+                      Unirme
                       <ArrowRight size={14} strokeWidth={1.5} />
                     </>
                   )}

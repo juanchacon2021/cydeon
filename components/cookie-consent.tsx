@@ -27,19 +27,19 @@ export function CookieConsent() {
   return (
     <div
       role="dialog"
-      aria-label="Cookie consent"
+      aria-label="Consentimiento de cookies"
       className="fixed inset-x-0 bottom-0 z-[90] border-t border-goldhair bg-black/95 px-6 py-4 backdrop-blur"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm leading-relaxed text-gray">
-          We use essential cookies to keep you signed in and remember your
-          preferences. Read our{" "}
+          Usamos cookies esenciales para mantener tu sesión iniciada y recordar
+          tus preferencias. Consulta nuestra{" "}
           <Link href="/legal/privacy-policy" className="text-gold-light hover:underline">
-            Privacy Policy
+            Política de privacidad
           </Link>{" "}
-          and{" "}
+          y nuestra{" "}
           <Link href="/legal/cookie-policy" className="text-gold-light hover:underline">
-            Cookie Policy
+            Política de cookies
           </Link>
           .
         </p>
@@ -49,14 +49,14 @@ export function CookieConsent() {
             onClick={() => choose("rejected")}
             className="btn btn-ghost h-9 px-4 text-[11px]"
           >
-            Decline
+            Rechazar
           </button>
           <button
             type="button"
             onClick={() => choose("accepted")}
             className="btn btn-solid h-9 px-4 text-[11px]"
           >
-            Accept
+            Aceptar
           </button>
         </div>
       </div>

@@ -12,13 +12,13 @@ export async function InventoryCounter() {
   return (
     <div className="relative w-full max-w-[500px] border border-goldline bg-black/60 px-8 py-8 text-center backdrop-blur-sm">
       <p className="text-[12px] uppercase tracking-[0.24em] text-gold-soft">
-        Available
+        Disponibles
       </p>
       <p className="mt-3 font-serif text-5xl font-medium tracking-[0.08em] text-gold-metal sm:text-6xl">
         <CountUp to={inventory.remaining} /> / {PRODUCT.totalUnits}
       </p>
       <p className="mt-3 text-[12px] uppercase tracking-[0.24em] text-gold-soft">
-        Units worldwide
+        Unidades disponibles
       </p>
 
       {/* Luminous reflection below the plaque */}

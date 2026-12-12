@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/auth-form";
 
 export const metadata: Metadata = {
-  title: "Sign in — CYDEON",
+  title: "Iniciar sesión — CYDEON",
 };
 
 export default function LoginPage() {
