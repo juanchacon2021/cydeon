@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 import { getDbContext } from "./request-context";
 
 // Singleton Prisma client for the Next.js dev hot-reload lifecycle.
@@ -33,6 +33,21 @@ export const db = base.$extends({
     },
   },
 });
+
+// Interactive transactions must NOT go through `db`: the extension above runs
+// each model query in its own batch transaction, outside yours. This uses the
+// base client and applies the RLS settings once, on the same connection.
+export async function withTransaction<T>(
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: { isolationLevel?: Prisma.TransactionIsolationLevel },
+): Promise<T> {
+  const { uid, role } = getDbContext();
+  return base.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT set_config('app.uid', ${uid ?? ""}, true)`;
+    await tx.$executeRaw`SELECT set_config('app.role', ${role ?? ""}, true)`;
+    return fn(tx);
+  }, options);
+}
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = base;

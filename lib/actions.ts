@@ -17,7 +17,13 @@ import {
 import { hashPassword, verifyPassword } from "./password";
 import { PRODUCT } from "./config";
 import { randomBytes } from "node:crypto";
-import { isValidEmail, sanitizeText } from "./validate";
+import {
+  isValidEmail,
+  isValidNationalId,
+  isValidPaymentReference,
+  isValidVenezuelanPhone,
+  sanitizeText,
+} from "./validate";
 import { rateLimit } from "./rate-limit";
 import { createCheckoutSession } from "./stripe";
 import { getBcvUsdRate, getCustomerRegion } from "./location";
@@ -43,9 +49,15 @@ export type VerifyState = {
 };
 
 function safeNext(formData: FormData, role: string): string {
+  const fallback = role === "admin" ? "/admin" : "/account";
   const next = String(formData.get("next") ?? "");
-  if (next.startsWith("/") && !next.startsWith("//")) return next;
-  return role === "admin" ? "/admin" : "/account";
+  if (!next.startsWith("/")) return fallback;
+  // "/\\evil.com" also leaves the site, so compare the resolved origin.
+  const url = new URL(next, "http://internal.invalid");
+  if (url.origin !== "http://internal.invalid" || url.pathname.startsWith("//")) {
+    return fallback;
+  }
+  return url.pathname + url.search + url.hash;
 }
 
 // --- Newsletter ---
@@ -83,12 +95,22 @@ export async function subscribe(
 
 // --- Email verification ---
 
-async function sendVerificationEmail(email: string, token: string): Promise<void> {
+const EMAIL_FAILED = "No pudimos enviar el correo de verificación. Intenta reenviarlo en unos minutos.";
+
+/** Returns false when the email could not be sent. */
+async function sendVerificationEmail(email: string, token: string): Promise<boolean> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const verificationUrl = `${base}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
 
-  if (process.env.RESEND_API_KEY) {
-    await fetch("https://api.resend.com/emails", {
+  if (!process.env.RESEND_API_KEY) {
+    // Outside production there is nothing to send: print the link instead.
+    if (process.env.NODE_ENV === "production") return false;
+    console.log(`[CYDEON] Enlace de verificación de correo para ${email}: ${verificationUrl}`);
+    return true;
+  }
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
@@ -101,8 +123,11 @@ async function sendVerificationEmail(email: string, token: string): Promise<void
         html: `<p>Bienvenido a CYDEON.</p><p><a href="${verificationUrl}">Verificar mi correo</a></p><p>Este enlace expira en 24 horas.</p>`,
       }),
     });
-  } else if (process.env.NODE_ENV === "development") {
-    console.log(`[CYDEON] Enlace de verificación de correo para ${email}: ${verificationUrl}`);
+    if (!response.ok) console.error("[resend] send failed", response.status);
+    return response.ok;
+  } catch {
+    console.error("[resend] request failed");
+    return false;
   }
 }
 
@@ -138,7 +163,9 @@ export async function resendVerification(
 
   const token = randomBytes(32).toString("hex");
   await setEmailVerificationToken(user.id, token);
-  await sendVerificationEmail(email, token);
+  if (!(await sendVerificationEmail(email, token))) {
+    return { status: "error", message: EMAIL_FAILED };
+  }
 
   return { status: "success", message: "Correo de verificación enviado. Revisa tu bandeja de entrada." };
 }
@@ -181,7 +208,9 @@ export async function register(
   const user = await createCredentialsUser({ name, email, passwordHash });
   const token = randomBytes(32).toString("hex");
   await setEmailVerificationToken(user.id, token);
-  await sendVerificationEmail(email, token);
+  if (!(await sendVerificationEmail(email, token))) {
+    return { status: "error", message: `Tu cuenta fue creada. ${EMAIL_FAILED}` };
+  }
 
   return {
     status: "success",
@@ -291,6 +320,14 @@ export async function placeOrder(
       return { status: "error", message: "Completa cédula, teléfono y estado." };
     }
 
+    if (!isValidNationalId(nationalId)) {
+      return { status: "error", message: "Ingresa una cédula válida, por ejemplo V-12345678." };
+    }
+
+    if (!isValidVenezuelanPhone(phone)) {
+      return { status: "error", message: "Ingresa un teléfono venezolano válido, por ejemplo 0412-1234567." };
+    }
+
     if (!["pagomovil", "transferencia", "binance", "zelle"].includes(paymentMethod)) {
       return { status: "error", message: "Selecciona un método de pago venezolano válido." };
     }
@@ -311,6 +348,21 @@ export async function placeOrder(
     }
   } else if (paymentMethod !== "card") {
     return { status: "error", message: "En Estados Unidos usa el pago seguro con tarjeta." };
+  }
+
+  if (region === "VE" && !bcvUsdRate && ["pagomovil", "transferencia"].includes(paymentMethod)) {
+    return { status: "error", message: "La tasa BCV no está disponible. Intenta más tarde u otro método de pago." };
+  }
+
+  // Card payments carry no manual reference.
+  if (region === "VE" && !isValidPaymentReference(paymentMethod, paymentReference)) {
+    const messages: Record<string, string> = {
+      pagomovil: "Ingresa una referencia de pago móvil válida de 6 a 20 dígitos.",
+      transferencia: "Ingresa una referencia bancaria válida de 6 a 20 dígitos.",
+      binance: "Ingresa un ID o referencia Binance válido de 6 a 20 caracteres.",
+      zelle: "Ingresa un comprobante Zelle válido de al menos 6 caracteres.",
+    };
+    return { status: "error", message: messages[paymentMethod] ?? "Ingresa una referencia de pago válida." };
   }
 
   let order;
@@ -348,6 +400,9 @@ export async function placeOrder(
     if (error instanceof Error && error.message === "SOLD_OUT") {
       return { status: "error", message: "Este lanzamiento está agotado." };
     }
+    if (error instanceof Error && error.message === "TOO_MANY_PENDING") {
+      return { status: "error", message: "Ya tienes pagos en verificación. Espera a que los revisemos." };
+    }
     return { status: "error", message: "Algo salió mal. Por favor intenta de nuevo." };
   }
 
@@ -357,6 +412,7 @@ export async function placeOrder(
     } 
 
     // Create a checkout session for the order
+    let checkoutUrl: string;
     try {
       const origin = process.env.NEXT_PUBLIC_SITE_URL;
       if (!origin) throw new Error("SITE_URL_NOT_CONFIGURED");
@@ -374,31 +430,47 @@ export async function placeOrder(
       if (!session.url) throw new Error("STRIPE_SESSION_NO_URL");
 
       await attachStripeCheckoutSession(order.id, session.id);
-      revalidatePath("/");
-      redirect(session.url);
-    } catch (error) {
-      if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
+      checkoutUrl = session.url;
+    } catch {
+      // Release the units now so retries don't pile up reservations.
+      await updateOrderStatus(order.id, "cancelled");
       return {
         status: "error" as const,
         message: "El pago no pudo ser iniciado. Por favor intenta de nuevo.",
       };
     }
+
+    revalidatePath("/");
+    redirect(checkoutUrl);
   });
 }
 
 // --- Admin ---
 
-export async function markOrderPaid(formData: FormData): Promise<void> {
+async function closeOrder(formData: FormData, status: "paid" | "cancelled") {
   await withSession(async (user) => {
     if (!user || user.role !== "admin") return;
 
     const id = String(formData.get("id") ?? "");
     if (id) {
-      await updateOrderStatus(id, "paid");
+      try {
+        await updateOrderStatus(id, status);
+      } catch (error) {
+        // Already closed (double click, another tab): just refresh the panel.
+        if (!(error instanceof Error && error.message === "INVALID_TRANSITION")) throw error;
+      }
     }
 
     revalidatePath("/admin");
   });
+}
+
+export async function markOrderPaid(formData: FormData): Promise<void> {
+  await closeOrder(formData, "paid");
+}
+
+export async function rejectOrder(formData: FormData): Promise<void> {
+  await closeOrder(formData, "cancelled");
 }
 
 export async function updateProfile(formData: FormData): Promise<void> {

@@ -64,22 +64,36 @@ export async function findOrCreateGoogleUser(input: {
   image?: string | null;
 }) {
   return runWithContext(SERVICE_CONTEXT, async () => {
-    const role = roleForEmail(input.email);
-    const existing = await db.user.findUnique({ where: { email: input.email } });
+    const email = input.email.toLowerCase();
+    const role = roleForEmail(email);
+    const existing = await db.user.findUnique({ where: { email } });
 
     if (existing) {
-      // Google verifies the address, and role stays synced with ADMIN_EMAILS.
-      if (existing.role !== role || !existing.emailVerified) {
-        return db.user.update({
+      // Whoever created an unverified account never proved they own the
+      // address, so their password and token must not survive the link.
+      if (!existing.emailVerified) {
+        return await db.user.update({
           where: { id: existing.id },
-          data: { role, emailVerified: true },
+          data: {
+            name: input.name,
+            image: input.image,
+            provider: "google",
+            role,
+            emailVerified: true,
+            passwordHash: null,
+            emailVerificationToken: null,
+            emailVerificationExpires: null,
+          },
         });
+      }
+      if (existing.role !== role) {
+        return await db.user.update({ where: { id: existing.id }, data: { role } });
       }
       return existing;
     }
 
-    return db.user.create({
-      data: { ...input, provider: "google", role, emailVerified: true },
+    return await db.user.create({
+      data: { ...input, email, provider: "google", role, emailVerified: true },
     });
   });
 }
@@ -103,19 +117,39 @@ export async function getUsersWithStats() {
   const users = await runWithContext(ADMIN_CONTEXT, () =>
     db.user.findMany({
       orderBy: { createdAt: "desc" },
-      include: { orders: true },
+      include: { orders: { include: { units: { orderBy: { number: "asc" } } } } },
     }),
   );
+
+  const active = ["reserved", "pending", "pending_verification", "paid"];
 
   return users.map((user) => ({
     id: user.id,
     name: user.name,
     email: user.email,
     role: user.role,
+    provider: user.provider,
+    emailVerified: user.emailVerified,
     createdAt: user.createdAt,
     orderCount: user.orders.length,
-    units: user.orders.reduce((sum, order) => sum + order.quantity, 0),
-    totalSpent: user.orders.reduce((sum, order) => sum + order.amountUsd, 0),
+    units: user.orders
+      .filter((order) => active.includes(order.status))
+      .reduce((sum, order) => sum + order.quantity, 0),
+    totalSpent: user.orders
+      .filter((order) => order.status === "paid")
+      .reduce((sum, order) => sum + order.amountUsd, 0),
+    phone: [...user.orders]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .find((order) => order.phone)?.phone ?? null,
+    orders: user.orders.map((order) => ({
+      id: order.id,
+      number: order.number,
+      units: order.units,
+      quantity: order.quantity,
+      amountUsd: order.amountUsd,
+      status: order.status,
+      createdAt: order.createdAt,
+    })),
   }));
 }
 
@@ -169,9 +203,15 @@ export async function withSession<T>(
     return runWithContext({ uid: null, role: null }, () => fn(null));
   }
 
-  const user = await runWithContext({ uid: userId, role: null }, () =>
-    db.user.findUnique({ where: { id: userId } }),
-  );
+  let user;
+  try {
+    user = await runWithContext({ uid: userId, role: null }, () =>
+      db.user.findUnique({ where: { id: userId } }),
+    );
+  } catch (error) {
+    console.error("Database unavailable while resolving session:", error);
+    return runWithContext({ uid: null, role: null }, () => fn(null));
+  }
 
   if (!user) {
     return runWithContext({ uid: null, role: null }, () => fn(null));

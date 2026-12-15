@@ -1,23 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { appendFile } from "node:fs/promises";
-import path from "node:path";
 import { findOrCreateGoogleUser, roleForEmail } from "@/lib/users";
 import { createSessionToken, verifyOAuthState, SESSION_COOKIE } from "@/lib/auth";
 
-async function debug(message: string, detail?: unknown) {
-  const line = `[${new Date().toISOString()}] ${message}${
-    detail === undefined ? "" : ` ${JSON.stringify(detail)}`
-  }\n`;
-  try {
-    await appendFile(
-      path.join(process.cwd(), "google-auth-debug.log"),
-      line,
-      "utf-8",
-    );
-  } catch {
-    // ignore write failures
-  }
-  console.error(`[google-callback] ${message}`, detail ?? "");
+// Never log codes, tokens, URLs or profiles here.
+function logFailure(reason: string, status?: number) {
+  console.error(`[google-callback] ${reason}`, status ?? "");
+}
+
+function safeDestination(next: string | undefined, base: string, fallback: string) {
+  if (!next?.startsWith("/")) return new URL(fallback, base);
+  // Compare the resolved origin: "/\\evil.com" also leaves the site.
+  const url = new URL(next, base);
+  return url.origin === new URL(base).origin ? url : new URL(fallback, base);
 }
 
 function errorRedirect(reason: string) {
@@ -26,36 +20,26 @@ function errorRedirect(reason: string) {
 }
 
 export async function GET(request: NextRequest) {
-  await debug("callback hit", { url: request.url });
-
-  const googleError = request.nextUrl.searchParams.get("error");
-  if (googleError) {
-    await debug("Google returned error", googleError);
+  if (request.nextUrl.searchParams.get("error")) {
     return errorRedirect("denied");
   }
 
   try {
     const code = request.nextUrl.searchParams.get("code");
     const state = request.nextUrl.searchParams.get("state");
+    const stateCookie = request.cookies.get("google_oauth_state")?.value;
 
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
     const redirectUri = process.env.GOOGLE_REDIRECT_URI;
 
-    if (!code || !state || !verifyOAuthState(state)) {
-      await debug("missing/invalid code or state", {
-        hasCode: Boolean(code),
-        hasState: Boolean(state),
-      });
+    if (!code || !state || !verifyOAuthState(state, stateCookie)) {
+      logFailure("invalid code or state");
       return errorRedirect("state");
     }
 
     if (!clientId || !clientSecret || !redirectUri) {
-      await debug("missing env", {
-        hasClientId: Boolean(clientId),
-        hasSecret: Boolean(clientSecret),
-        hasRedirect: Boolean(redirectUri),
-      });
+      logFailure("missing env");
       return errorRedirect("token");
     }
 
@@ -71,21 +55,12 @@ export async function GET(request: NextRequest) {
       }),
     });
 
-    const tokenText = await tokenResponse.text();
-    await debug("token exchange", { status: tokenResponse.status, body: tokenText });
-
     if (!tokenResponse.ok) {
+      logFailure("token exchange failed", tokenResponse.status);
       return errorRedirect("token");
     }
 
-    let tokenData: { access_token?: string };
-    try {
-      tokenData = JSON.parse(tokenText);
-    } catch {
-      await debug("token response not JSON", tokenText);
-      return errorRedirect("token");
-    }
-
+    const tokenData = (await tokenResponse.json()) as { access_token?: string };
     if (!tokenData.access_token) {
       return errorRedirect("token");
     }
@@ -95,22 +70,19 @@ export async function GET(request: NextRequest) {
       { headers: { Authorization: `Bearer ${tokenData.access_token}` } },
     );
 
-    const profileText = await profileResponse.text();
-    await debug("profile fetch", { status: profileResponse.status, body: profileText });
-
     if (!profileResponse.ok) {
+      logFailure("profile fetch failed", profileResponse.status);
       return errorRedirect("profile");
     }
 
-    let profile: { email?: string; name?: string; picture?: string };
-    try {
-      profile = JSON.parse(profileText);
-    } catch {
-      await debug("profile not JSON", profileText);
-      return errorRedirect("profile");
-    }
+    const profile = (await profileResponse.json()) as {
+      email?: string;
+      verified_email?: boolean; // v2/userinfo name; OpenID uses email_verified
+      name?: string;
+      picture?: string;
+    };
 
-    if (!profile.email) {
+    if (!profile.email || profile.verified_email !== true) {
       return errorRedirect("profile");
     }
 
@@ -119,19 +91,15 @@ export async function GET(request: NextRequest) {
       name: profile.name ?? profile.email,
       image: profile.picture ?? null,
     });
-    await debug("user created/found", { id: user.id, email: user.email });
 
     const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-    const next = request.cookies.get("google_oauth_next")?.value;
-    const role = roleForEmail(profile.email);
-    const destination =
-      next && next.startsWith("/") && !next.startsWith("//")
-        ? next
-        : role === "admin"
-          ? "/admin"
-          : "/account";
+    const destination = safeDestination(
+      request.cookies.get("google_oauth_next")?.value,
+      base,
+      roleForEmail(profile.email) === "admin" ? "/admin" : "/account",
+    );
 
-    const response = NextResponse.redirect(new URL(destination, base));
+    const response = NextResponse.redirect(destination);
     response.cookies.set(SESSION_COOKIE, createSessionToken(user.id), {
       httpOnly: true,
       sameSite: "lax",
@@ -139,6 +107,7 @@ export async function GET(request: NextRequest) {
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
+    response.cookies.delete("google_oauth_state");
     response.cookies.delete("google_oauth_next");
 
     return response;
@@ -152,9 +121,7 @@ export async function GET(request: NextRequest) {
       throw error;
     }
 
-    await debug("unexpected error", {
-      message: error instanceof Error ? error.message : String(error),
-    });
+    logFailure(error instanceof Error ? error.name : "unexpected error");
     return errorRedirect("google");
   }
 }

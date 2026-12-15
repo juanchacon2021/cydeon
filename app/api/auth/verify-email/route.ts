@@ -9,10 +9,18 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?verified=invalid", base));
   }
 
-  const user = await verifyEmailToken(token);
-  if (!user) {
+  try {
+    const user = await verifyEmailToken(token);
+    if (!user) {
+      return NextResponse.redirect(new URL("/login?verified=invalid", base));
+    }
+
+    return NextResponse.redirect(new URL("/login?verified=success", base));
+  } catch (error) {
+    console.error(
+      "[verify-email] verification failed",
+      error instanceof Error ? error.name : "unknown"
+    );
     return NextResponse.redirect(new URL("/login?verified=invalid", base));
   }
-
-  return NextResponse.redirect(new URL("/login?verified=success", base));
 }

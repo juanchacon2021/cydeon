@@ -1,22 +1,30 @@
 // Server-only auth helpers.
 //
-// Customer session: httpOnly cookie with `${userId}.${hmac(userId)}` (stateless).
+// Customer session: httpOnly cookie with `${userId}.${expiresAt}.${hmac}` (stateless).
 // Roles are managed on the User model (see lib/users.ts), not here.
 
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "cydeon_session";
 
-const SECRET = process.env.AUTH_SECRET ?? "dev-secret-change-me";
-
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-function sign(value: string): string {
-  return createHmac("sha256", SECRET).update(value).digest("hex");
+// Read on first use so that a missing secret fails loudly instead of falling back.
+function getSecret(): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error("AUTH_SECRET must be set and at least 32 characters long");
+  }
+  return secret;
 }
 
-function safeEqual(a: string, b: string): boolean {
+function sign(value: string): string {
+  return createHmac("sha256", getSecret()).update(value).digest("hex");
+}
+
+export function safeEqual(a: string, b: string): boolean {
   const bufferA = Buffer.from(a);
   const bufferB = Buffer.from(b);
   if (bufferA.length !== bufferB.length) return false;
@@ -30,7 +38,9 @@ function isSecure(): boolean {
 // --- Customer session ---
 
 export function createSessionToken(userId: string): string {
-  return `${userId}.${sign(userId)}`;
+  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE;
+  const payload = `${userId}.${expiresAt}`;
+  return `${payload}.${sign(payload)}`;
 }
 
 export async function getSessionUserId(): Promise<string | null> {
@@ -38,10 +48,13 @@ export async function getSessionUserId(): Promise<string | null> {
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
-  const [userId, signature] = token.split(".");
-  if (!userId || !signature) return null;
+  const [userId, expiresAt, signature, extra] = token.split(".");
+  if (!userId || !expiresAt || !signature || extra !== undefined) return null;
+  if (!safeEqual(signature, sign(`${userId}.${expiresAt}`))) return null;
 
-  return safeEqual(signature, sign(userId)) ? userId : null;
+  // Cache Components: reading the clock must happen at request time.
+  await io();
+  return Number(expiresAt) > Date.now() / 1000 ? userId : null;
 }
 
 export async function setUserSession(userId: string): Promise<void> {
@@ -60,15 +73,12 @@ export async function clearUserSession(): Promise<void> {
   store.delete(SESSION_COOKIE);
 }
 
-// --- OAuth state (stateless, signed — no cookie needed) ---
+// --- OAuth state (random value, also stored in a cookie on the same browser) ---
 
 export function createOAuthState(): string {
-  const value = randomBytes(16).toString("hex");
-  return `${value}.${sign(value)}`;
+  return randomBytes(32).toString("hex");
 }
 
-export function verifyOAuthState(state: string): boolean {
-  const [value, signature] = state.split(".");
-  if (!value || !signature) return false;
-  return safeEqual(signature, sign(value));
+export function verifyOAuthState(state: string, cookieValue: string | undefined): boolean {
+  return Boolean(cookieValue) && safeEqual(state, cookieValue as string);
 }

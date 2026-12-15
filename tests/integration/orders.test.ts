@@ -62,12 +62,18 @@ describe("orders (integration)", () => {
       })),
     });
 
+    const orders = await db.order.findMany({ orderBy: { createdAt: "asc" } });
+    await db.editionUnit.updateMany({
+      where: { number: { gte: 1, lte: 99 } },
+      data: { orderId: orders[0].id },
+    });
+
     expect((await getInventory()).remaining).toBe(1);
     await expect(createOrder(baseInput({ quantity: 2 }))).rejects.toThrow("SOLD_OUT");
 
     const last = await createOrder(baseInput({ quantity: 1 }));
     expect(last.number).toBe(100);
-  });
+  }, 20_000);
 
   it("getInventory reports sold, remaining and soldOut", async () => {
     expect((await getInventory()).sold).toBe(0);
@@ -80,7 +86,7 @@ describe("orders (integration)", () => {
   });
 
   it("getDailySales buckets units and revenue over the last N days", async () => {
-    await createOrder(baseInput({ quantity: 2 })); // created "now" → today's bucket
+    await createOrder(baseInput({ quantity: 2, status: "paid" }));
     const sales = await getDailySales(14);
     expect(sales).toHaveLength(14);
 

@@ -12,7 +12,11 @@ export function CookieConsent() {
     const hasChoice = document.cookie
       .split("; ")
       .some((c) => c.startsWith(`${CONSENT_COOKIE}=`));
-    if (!hasChoice) setVisible(true);
+
+    if (hasChoice) return;
+
+    const frameId = window.requestAnimationFrame(() => setVisible(true));
+    return () => window.cancelAnimationFrame(frameId);
   }, []);
 
   function choose(value: "accepted" | "rejected") {

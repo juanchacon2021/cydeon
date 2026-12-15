@@ -23,15 +23,22 @@ export async function GET(request: NextRequest) {
 
   const response = NextResponse.redirect(url);
 
+  const cookieOptions = {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 600,
+  } as const;
+
+  response.cookies.set("google_oauth_state", state, cookieOptions);
+
   // Preserve the post-login destination (e.g. ?next=/admin) across OAuth.
-  if (next && next.startsWith("/") && !next.startsWith("//")) {
-    response.cookies.set("google_oauth_next", next, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 600,
-    });
+  // The callback validates it before redirecting.
+  if (next) {
+    response.cookies.set("google_oauth_next", next, cookieOptions);
+  } else {
+    response.cookies.delete("google_oauth_next");
   }
 
   return response;

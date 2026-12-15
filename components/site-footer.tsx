@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { Mail } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import { PhoenixLogo } from "./phoenix-logo";
 
 const COLUMNS = [
@@ -96,6 +96,15 @@ export async function SiteFooter() {
 							>
 								<Mail size={18} strokeWidth={1.4} />
 							</a>
+							<a
+								href="https://wa.me/584120754604"
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="WhatsApp"
+								className="text-gold-soft transition-colors hover:text-gold-light"
+							>
+								<MessageCircle size={18} strokeWidth={1.4} />
+							</a>
 						</div>
 					</div>
 
@@ -138,6 +147,26 @@ export async function SiteFooter() {
 							CD
 						</span>
 					</div>
+				</div>
+
+				<div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-goldhair pt-8 sm:flex-row">
+					<div>
+						<p className="text-[13px] text-cream">
+							¿Dudas? Contáctanos con soporte técnico.
+						</p>
+						<p className="mt-1 text-[12px] text-gray-soft">
+							Atención humana por WhatsApp
+						</p>
+					</div>
+					<a
+						href="https://wa.me/584121608604"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="btn btn-ghost h-10 gap-2 px-5 text-[11px]"
+					>
+						<MessageCircle size={16} strokeWidth={1.5} />
+						Abrir WhatsApp
+					</a>
 				</div>
 
 				<div className="mt-14 border-t border-goldhair pt-6">

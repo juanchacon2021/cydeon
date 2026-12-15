@@ -1,5 +1,4 @@
 import Stripe from "stripe";
-import { randomBytes } from "node:crypto";
 import { PRODUCT } from "./config";
 
 export function getStripe(): Stripe {
@@ -18,6 +17,7 @@ export async function createCheckoutSession(params: {
   quantity: number;
   amountUsd: number;
   origin: string;
+  idempotencyKey?: string;
 }) {
   const stripe = getStripe();
 
@@ -45,9 +45,10 @@ export async function createCheckoutSession(params: {
       ],
       success_url: `${params.origin}/order/${params.orderId}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${params.origin}/checkout?payment=cancelled`,
-      expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-      integration_identifier: `cydeon_checkout_${randomBytes(4).toString("hex")}`,
+      // Stable within a minute, so a repeated idempotency key sends identical
+      // parameters. 31-32 minutes stays above Stripe's 30-minute minimum.
+      expires_at: Math.floor(Date.now() / 60_000) * 60 + 32 * 60,
     },
-    { idempotencyKey: `checkout_order_${params.orderId}` },
+    { idempotencyKey: params.idempotencyKey ?? `checkout_order_${params.orderId}` },
   );
 }

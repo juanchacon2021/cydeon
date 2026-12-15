@@ -20,7 +20,7 @@ describe("auth", () => {
 
   it("creates a signed session token", () => {
     const token = createSessionToken("user-123");
-    const [userId, signature] = token.split(".");
+    const [userId, , signature] = token.split(".");
     expect(userId).toBe("user-123");
     expect(signature).toHaveLength(64); // sha256 hex
   });
@@ -41,30 +41,38 @@ describe("auth", () => {
 
   it("rejects a tampered session cookie", async () => {
     const token = createSessionToken("user-123");
-    const [userId] = token.split(".");
-    const forged = `${userId}.${"0".repeat(64)}`;
+    const [userId, expiresAt] = token.split(".");
+    const forged = `${userId}.${expiresAt}.${"0".repeat(64)}`;
     cookiesMock.mockResolvedValue({ get: () => ({ value: forged }) });
     await expect(getSessionUserId()).resolves.toBeNull();
   });
 
   it("rejects a cookie signed for a different user id", async () => {
     const token = createSessionToken("user-123");
-    const signature = token.split(".")[1];
-    const forged = `user-999.${signature}`;
+    const [, expiresAt, signature] = token.split(".");
+    const forged = `user-999.${expiresAt}.${signature}`;
     cookiesMock.mockResolvedValue({ get: () => ({ value: forged }) });
     await expect(getSessionUserId()).resolves.toBeNull();
   });
 
-  it("creates and verifies OAuth state", () => {
-    const state = createOAuthState();
-    expect(verifyOAuthState(state)).toBe(true);
+  it("rejects an expired session cookie", async () => {
+    vi.useFakeTimers();
+    const token = createSessionToken("user-123");
+    vi.advanceTimersByTime(8 * 24 * 60 * 60 * 1000);
+    cookiesMock.mockResolvedValue({ get: () => ({ value: token }) });
+    await expect(getSessionUserId()).resolves.toBeNull();
+    vi.useRealTimers();
   });
 
-  it("rejects invalid or tampered OAuth state", () => {
-    expect(verifyOAuthState("garbage")).toBe(false);
-    expect(verifyOAuthState("no-signature")).toBe(false);
+  it("accepts an OAuth state that matches the cookie", () => {
+    const state = createOAuthState();
+    expect(verifyOAuthState(state, state)).toBe(true);
+  });
 
-    const [value] = createOAuthState().split(".");
-    expect(verifyOAuthState(`${value}.${"0".repeat(64)}`)).toBe(false);
+  it("rejects a missing or different OAuth state cookie", () => {
+    const state = createOAuthState();
+    expect(verifyOAuthState(state, undefined)).toBe(false);
+    expect(verifyOAuthState(state, createOAuthState())).toBe(false);
+    expect(verifyOAuthState("garbage", state)).toBe(false);
   });
 });

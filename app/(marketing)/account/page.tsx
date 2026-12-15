@@ -12,6 +12,19 @@ export const metadata: Metadata = {
   title: "Mi cuenta — CYDEON",
 };
 
+const STATUS_LABELS: Record<string, string> = {
+  paid: "Pagado",
+  pending_verification: "Pendiente de verificación",
+  pending: "Pago pendiente",
+  reserved: "Reservado",
+  cancelled: "Cancelado",
+  expired: "Vencido",
+  refund_required: "Reembolso pendiente",
+};
+
+// Orders in these states hold no pieces.
+const CLOSED = ["cancelled", "expired", "refund_required"];
+
 function AccountFallback() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6">
@@ -35,8 +48,12 @@ async function AccountContent() {
     if (!user) redirect("/login?next=/account");
 
     const orders = await getOrdersByUser(user.id);
-  const totalUnits = orders.reduce((sum, order) => sum + order.quantity, 0);
-  const totalSpent = orders.reduce((sum, order) => sum + order.amountUsd, 0);
+  const totalUnits = orders
+    .filter((order) => !CLOSED.includes(order.status))
+    .reduce((sum, order) => sum + order.quantity, 0);
+  const totalSpent = orders
+    .filter((order) => order.status === "paid")
+    .reduce((sum, order) => sum + order.amountUsd, 0);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16 sm:px-10">
@@ -103,7 +120,7 @@ async function AccountContent() {
           </div>
           <div className="border border-goldline bg-surface p-4">
             <p className="text-[10px] uppercase tracking-[0.16em] text-gold-soft">
-              Total
+              Total pagado
             </p>
             <p className="mt-2 font-serif text-2xl font-medium text-cream">
               {formatUsd(totalSpent)}
@@ -132,7 +149,9 @@ async function AccountContent() {
               >
                 <div>
                   <p className="font-serif text-lg text-gold-light">
-                    Propietario #{padNumber(order.number)}
+                    {CLOSED.includes(order.status)
+                      ? "Pedido sin piezas asignadas"
+                      : `Propietario #${order.units.map((unit) => padNumber(unit.number)).join(", ")}`}
                   </p>
                   <p className="text-xs text-gray-soft">
                     {formatDate(order.createdAt)}
@@ -151,17 +170,17 @@ async function AccountContent() {
                           : "border-goldhair text-gold-soft"
                       }`}
                     >
-                      {order.status === "paid"
-                        ? "Pagado"
-                        : order.status === "pending_verification"
-                          ? "Pendiente de verificación"
-                          : order.status === "reserved"
-                            ? "Reservado"
-                            : order.status === "cancelled"
-                              ? "Cancelado"
-                              : order.status}
+                      {STATUS_LABELS[order.status] ?? order.status}
                     </span>
                   </div>
+                  {(order.status === "reserved" || order.status === "pending") && (
+                    <Link
+                      href={`/api/orders/${order.id}/pay`}
+                      className="mt-3 inline-flex h-9 items-center justify-center border border-gold px-4 text-[10px] uppercase tracking-[0.14em] text-gold-light transition-colors hover:bg-gold/10"
+                    >
+                      Pagar ahora
+                    </Link>
+                  )}
                 </div>
               </li>
             ))}

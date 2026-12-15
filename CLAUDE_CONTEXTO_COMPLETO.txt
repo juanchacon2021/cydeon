@@ -1,0 +1,864 @@
+CONTEXTO COMPLETO DEL PROYECTO CYDEON
+Fecha de generación: 2026-12-12
+Workspace: C:\Users\Personal\Desktop\cydeon
+Objetivo: contexto técnico completo para continuar desarrollo, corregir riesgos y preparar/operar producción.
+
+========================================
+1. RESUMEN DEL PROYECTO
+========================================
+CYDEON es una tienda Next.js 16 para una gorra limitada Founder Edition llamada Phoenix Gold.
+
+Producto:
+- ID: phoenix-gold
+- Nombre: Phoenix Gold
+- Edición: Founder Edition
+- Precio configurado: USD 49.99
+- Inventario: 100 unidades
+- Máximo por pedido: 3 unidades
+- Flujo principal: registro -> verificación de correo -> login -> checkout -> pedido -> Stripe o pago manual venezolano -> panel de administrador.
+
+Tecnologías principales:
+- Next.js 16.5.0, App Router, Cache Components, Partial Prerendering
+- React 19.3.1
+- TypeScript
+- Prisma 6.19.3
+- PostgreSQL/Neon
+- Stripe SDK 23
+- Tailwind CSS 4
+- Three.js / React Three Fiber para visualización 3D
+- Lucide React
+- Resend para correo
+- Google OAuth
+- Vitest, Testing Library y Happy DOM
+- Playwright para E2E
+- Docker Compose para PostgreSQL de pruebas
+
+========================================
+2. COMANDOS DEL PROYECTO
+========================================
+npm run dev                 Iniciar Next.js en desarrollo
+npm run build               Compilar producción
+npm run start               Iniciar build de producción
+npm run lint                Ejecutar ESLint
+npm test                    Ejecutar Vitest
+npm run test:watch          Vitest interactivo
+npm run test:coverage       Cobertura Vitest
+npm run test:e2e            Ejecutar Playwright
+npm run test:e2e:ui         Ejecutar Playwright UI
+npm run db:generate         Generar Prisma Client
+npm run db:migrate          Ejecutar migración local
+npm run db:test:migrate     Migrar base local de pruebas
+npm run db:studio           Abrir Prisma Studio
+
+Base local de pruebas:
+Docker Compose: docker-compose.test.yml
+PostgreSQL: cydeon-test-db
+Puerto: 5433
+Usuario: cydeon
+Contraseña: cydeon
+Base: cydeon_test
+
+Comando esperado:
+docker compose -f docker-compose.test.yml up -d
+
+========================================
+3. ARCHIVOS PRINCIPALES
+========================================
+Configuración raíz:
+- package.json
+- next.config.ts
+- tsconfig.json
+- eslint.config.mjs
+- vitest.config.mts
+- playwright.config.ts
+- prisma/schema.prisma
+- docker-compose.test.yml
+- .env.example
+- AGENTS.md
+
+Layouts y páginas:
+- app/layout.tsx
+- app/not-found.tsx
+- app/(marketing)/layout.tsx
+- app/(marketing)/page.tsx
+- app/(marketing)/login/page.tsx
+- app/(marketing)/register/page.tsx
+- app/(marketing)/verify-email/page.tsx
+- app/(marketing)/account/page.tsx
+- app/(marketing)/checkout/page.tsx
+- app/(marketing)/order/[id]/page.tsx
+- app/(marketing)/product/phoenix-gold/page.tsx
+- app/(marketing)/legal/[slug]/page.tsx
+- app/admin/layout.tsx
+- app/admin/page.tsx
+
+Rutas API:
+- app/api/auth/session/route.ts
+- app/api/auth/logout/route.ts
+- app/api/auth/verify-email/route.ts
+- app/api/auth/google/route.ts
+- app/api/auth/google/callback/route.ts
+- app/api/orders/[id]/pay/route.ts
+- app/api/stripe/webhook/route.ts
+
+Librerías:
+- lib/actions.ts
+- lib/auth.ts
+- lib/config.ts
+- lib/db.ts
+- lib/format.ts
+- lib/location.ts
+- lib/orders.ts
+- lib/password.ts
+- lib/rate-limit.ts
+- lib/request-context.ts
+- lib/stripe.ts
+- lib/subscribers.ts
+- lib/users.ts
+- lib/validate.ts
+
+Componentes relevantes:
+- components/site-header.tsx
+- components/site-footer.tsx
+- components/auth-form.tsx
+- components/verify-email-form.tsx
+- components/checkout-form.tsx
+- components/admin-dashboard.tsx
+- components/admin-dashboard-view.tsx
+- components/catalog.tsx
+- components/hero.tsx
+- components/cap-visual.tsx
+- components/cap-3d.tsx
+- components/cap-3d-viewer.tsx
+- components/3d/cap3d/*
+
+========================================
+4. CONFIGURACIÓN NEXT.JS
+========================================
+next.config.ts habilita:
+- cacheComponents: true
+- partialPrefetching: true
+- experimental.agentFeedback: true
+- reglas Tailwind/Turbopack para .css
+
+Nota Next.js: el proyecto usa Next.js 16.5.0 y está sujeto a las reglas locales de AGENTS.md. Antes de modificar APIs modernas, leer node_modules/next/dist/docs en lugar de asumir APIs antiguas.
+
+========================================
+5. VARIABLES DE ENTORNO
+========================================
+Nombres esperados:
+
+Base de datos:
+- DATABASE_URL
+- DIRECT_URL
+
+Administración:
+- ADMIN_EMAILS
+- AUTH_SECRET
+
+Google OAuth:
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- GOOGLE_REDIRECT_URI
+
+Sitio:
+- NEXT_PUBLIC_SITE_URL
+
+Correo:
+- RESEND_API_KEY
+- RESEND_FROM_EMAIL
+
+Stripe:
+- STRIPE_SECRET_KEY
+- STRIPE_WEBHOOK_SECRET
+
+Checkout regional:
+- CYDEON_TEST_COUNTRY: VE o US
+- BCV_USD_RATE
+
+Nunca pegar valores reales de secretos en archivos compartidos con Claude. Compartir nombres y ubicación, nunca claves completas.
+
+Configuración local observada:
+- NEXT_PUBLIC_SITE_URL local era http://localhost:3000
+- CYDEON_TEST_COUNTRY estaba en VE para forzar visualización venezolana
+- BCV_USD_RATE estaba vacío para consultar el BCV
+- Google y Stripe estaban apuntando a configuración local/de prueba
+
+Antes de producción:
+- NEXT_PUBLIC_SITE_URL debe apuntar al dominio real
+- GOOGLE_REDIRECT_URI debe coincidir exactamente con Google Cloud
+- Stripe debe usar claves live y el webhook live
+- CYDEON_TEST_COUNTRY debe quitarse o establecerse en US
+- BCV_USD_RATE debe definirse según la política elegida o dejarse vacío para consulta oficial
+- AUTH_SECRET debe ser una clave aleatoria y larga
+
+========================================
+6. BASE DE DATOS Y PRISMA
+========================================
+Proveedor: PostgreSQL
+Prisma schema:
+
+User:
+- id String, cuid
+- name String
+- email String, unique
+- passwordHash String?, opcional para cuentas Google
+- image String?
+- provider String, credentials/google
+- createdAt DateTime
+- role String, customer/admin
+- emailVerified Boolean
+- emailVerificationToken String? unique
+- emailVerificationExpires DateTime?
+- orders relación a Order[]
+
+Subscriber:
+- id String, cuid
+- email String, unique
+- createdAt DateTime
+
+Order:
+- id String, cuid
+- number Int
+- quantity Int default 1
+- name String
+- email String
+- country String
+- address String
+- city String
+- postalCode String
+- paymentMethod String
+- status String default reserved
+- amountUsd Float
+- createdAt DateTime
+- userId String?
+- currency String default usd
+- reservationExpiresAt DateTime?
+- stripeCheckoutSessionId String? unique
+- stripePaymentIntentId String? unique
+- updatedAt DateTime
+- paidAt DateTime?
+- paymentReference String?
+- bcvUsdRate Float?
+- amountVes Float?
+- shippingMethod String?
+- shippingAgency String?
+- shippingState String?
+- shippingMunicipality String?
+- shippingAddress String?
+- shippingReference String?
+- nationalId String?
+- phone String?
+- relación opcional con User
+
+StripeEvent:
+- id String, event ID de Stripe
+- type String
+- processedAt DateTime
+
+Servicio de DB:
+- lib/db.ts crea una instancia Prisma global para desarrollo
+- lib/db.ts usa una extensión Prisma que ejecuta set_config('app.uid') y set_config('app.role') dentro de una transacción
+- lib/request-context.ts define contextos SERVICE_CONTEXT, ADMIN_CONTEXT y contexto de usuario
+
+Row Level Security:
+- User, Order y Subscriber tienen RLS mediante migración 20261207000000_row_level_security
+- User: lectura propia/admin/service
+- Order: lectura propia/admin/service
+- Order insert: WITH CHECK (true), validación delegada al servidor
+- Subscriber: admin/service para leer, insert público permitido
+- StripeEvent no tiene RLS explícita en el esquema revisado
+
+Recomendaciones de seguridad:
+- revisar políticas RLS antes de producción
+- proteger registros públicos desde el servidor
+- confirmar que la base usa FORCE RLS donde corresponda
+- no usar una llave directa con permisos excesivos desde app no confiable
+
+========================================
+7. AUTENTICACIÓN
+========================================
+Cookie:
+- Nombre: cydeon_session
+- Token: userId.HMAC(userId)
+- httpOnly: true
+- sameSite: lax
+- secure: true cuando NODE_ENV=production
+- path: /
+- duración: 7 días
+
+Sesión:
+- lib/auth.ts firma la cookie con createHmac/sha256
+- lib/users.ts resuelve el usuario y rol con getSessionUserId()
+- ADMIN_EMAILS determina el rol admin en tiempo real
+
+Fallback actual:
+- AUTH_SECRET usa "dev-secret-change-me" si la variable no existe
+- Esto debe corregirse en producción exigiendo una variable obligatoria
+
+Registro:
+- nombre mínimo 2 caracteres
+- correo válido
+- contraseña mínima 8 caracteres
+- confirmación coincidente
+- crea usuario credentials con emailVerified=false
+- genera token aleatorio de 32 bytes
+- token expira en 24 horas
+- intenta enviar correo por Resend
+
+Login:
+- email y contraseña obligatorios
+- exige correo verificado
+- usa Argon2u o implementación de lib/password.ts
+- establece cookie de sesión
+- destino siguiente /admin para admins y /account para clientes
+
+Google:
+- ruta /api/auth/google inicia OAuth
+- callback /api/auth/google/callback
+- usa state firmado creado con secreto de aplicación
+- no debe aceptarse sin código ni state válido
+- encuentra o crea usuario Google
+- marca emailVerified=true
+- administra next mediante cookie google_oauth_next
+
+Correcciones OAuth pendientes:
+- vincular state con cookie/nonce aleatorio
+- validar email_verified/profile.verified_email
+- eliminar logging completo de tokens/perfiles
+- asegurar variables de producción
+- conservar cookie next sólo para destinos seguros
+
+Verificación:
+- ruta /api/auth/verify-email
+- reenvío / verify-email
+- Resend si hay API key
+- en desarrollo puede imprimir enlace en consola
+
+Logout:
+- POST /api/auth/logout
+- elimina cydeon_session
+- redirige a /
+
+========================================
+8. FLUJO DE RESERVA Y COMPRA
+========================================
+El checkout exige usuario autenticado y verificado.
+
+VENEZUELA:
+- región determinada por CYDEON_TEST_COUNTRY o cabecera de país
+- el cliente completa nombre, cédula, teléfono, correo y datos MRW
+- envío puede ser retiro en agencia o entrega a domicilio
+- métodos disponibles: pagomovil, transferencia, binance, zelle
+- el pedido queda con estado pending_verification
+- conserva paymentReference, cédula, teléfono, estado, municipio, dirección y tasa BCV
+- no inicia Stripe
+- devuelve redirect /order/{id}?payment=pending
+
+Estados de pago manual:
+- pending_verification: cliente dejó referencia
+- paid: administrador confirmó pago
+- cancelled: cancelado
+- expired: vencido
+
+INTERNACIONAL:
+- cualquier región distinta a VE sigue flujo US
+- completa país, dirección, código postal y ciudad
+- método permitido: card
+- crea pedido reserved
+- crea Stripe Checkout Session
+- agrega metadata orderId y userId
+- monto: USD 49.99 por unidad
+- session expira en 30 minutos
+- estado del pedido cambia a pending al adjuntar session
+- redirect a Stripe
+- success: /order/{id}?payment=success&session_id={CHECKOUT_SESSION_ID}
+- cancel: /checkout?payment=cancelled
+
+Stripe webhook:
+- POST /api/stripe/webhook
+- verifica firma con STRIPE_WEBHOOK_SECRET
+- acepta checkout.session.completed
+- acepta checkout.session.async_payment_succeeded
+- acepta checkout.session.async_payment_failed
+- acepta checkout.session.expired
+- registra StripeEvent para idempotencia
+- valida monto recibido contra amountUsd
+- valida moneda USD
+- confirma pago y actualiza stripePaymentIntentId, status paid y paidAt
+
+Ruta para reanudar pago:
+- GET /api/orders/{id}/pay
+- sólo propietario
+- sólo reserved/pending
+- sólo método card
+- intenta recuperar Checkout abierto existente
+- crea sesión nueva si no existe una abierta
+
+Inventario:
+- reservado/pending/pending_verification/paid cuentan como vendido
+- expired se libera
+- createOrder usa serializable, recompra y tres reintentos ante P2034
+- incrementa number desde sold + 1
+- máximo 100 unidades
+- máximo 3 unidades por pedido
+
+========================================
+9. MÉTODOS DE PAGO REALES
+========================================
+Zelle:
+- Correo: Arroyavecesar722@gmail.com
+- Beneficiario: Cesar Arroyave
+
+Pago móvil:
+- Banco: Banesco
+- Teléfono: 0412-5285945
+- Cédula: 27011858
+- Beneficiario: Cesar Arroyave
+
+Transferencia Banesco:
+- Cuenta: 01341203180001004224
+- Cédula: 27011858
+- Beneficiario: Cesar Arroyave
+
+Binance:
+- ID: 1154363878
+
+Si se cambia un método de pago, actualizar:
+- components/checkout-form.tsx
+- posibles textos de confirmación
+- panel administrativo
+- documentación de soporte
+
+========================================
+10. SOPORTE WHATSAPP
+========================================
+Número humano de soporte: +58 412-1608604
+URL: https://wa.me/584121608604
+
+Ubicaciones:
+- components/checkout-form.tsx: enlace en garantía inferior
+- components/site-footer.tsx: bloque “¿Dudas? Contáctanos con soporte técnico”
+- components/admin-dashboard-view.tsx: botón “Escribir por WhatsApp” usando el teléfono del pedido más reciente del cliente
+
+Normalización del teléfono administrativo:
+- conserva dígitos
+- si comienza 0, convierte a 58 + resto
+- si tiene 10 dígitos sin prefijo, agrega 58
+- genera https://wa.me/{digitos}?text={mensajeCodificado}
+
+Nota: también existe un enlace antiguo de desarrollador Juan Chacón en el pie. Cambiarlo o eliminarlo si no debe mostrarse públicamente.
+
+========================================
+11. TASA BCV
+========================================
+lib/location.ts intenta:
+1. usar BCV_USD_RATE si es número positivo
+2. solicitar https://www.bcv.org.ve
+3. buscar id="dolar" y el primer strong
+4. normalizar miles y decimales venezolanos
+5. cachear la respuesta Next por 3600 segundos
+
+Si falla:
+- bcvUsdRate queda null
+- amountVes no se calcula
+- el checkout debería mostrar que no hay tasa disponible
+
+Política recomendada:
+- no mostrar ni cobrar Bs basado en una tasa obsoleta
+- preferir tasa oficial administrable desde entorno o panel
+- registrar tasa usada y hora usada
+- evitar scraping frágil en producción si existe API o dato oficial estable
+
+========================================
+12. VALIDACIONES IMPLEMENTADAS
+========================================
+Validaciones comunes:
+- sanear texto eliminando controles C0/DEL y limitando longitud
+- correo mediante regex simple
+
+Validaciones venezolanas:
+- cédula: V/E + 6 a 9 dígitos
+- teléfono: prefijos 412, 414, 416, 424 o 426
+- referencia pago móvil/transferencia: 6-20 dígitos
+- Binance: 6-20 caracteres alfanuméricos o guión
+- Zelle: 6-100 caracteres permitidos
+
+Validaciones del navegador:
+- required
+- minlength/maxlength
+- pattern
+- title
+- placeholders específicos por método
+
+Validaciones servidor:
+- sesión activa
+- usuario no admin
+- correo verificado
+- cantidad válida
+- datos de envío completos
+- método válido
+- referencia válida
+- inventario disponible
+
+========================================
+13. PANEL ADMINISTRATIVO
+========================================
+Acceso:
+- app/admin/page.tsx verifica withSession
+- permite sólo rol admin
+- no admin redirige a / o /account
+
+Tarjetas:
+- Disponibles
+- Unidades vendidas
+- Pedidos
+- Pagos por verificar
+- Clientes
+- Suscriptores
+- Ingresos
+
+Pestañas:
+- Pedidos
+- Clientes
+- Suscriptores
+
+Pedidos:
+- tabla con número, cliente, correo, cantidad, total, estado y fecha
+- Ver detalle abre modal
+- Marcar pagado abre modal de confirmación
+- puede marcar paid pedidos que no estén paid
+- detalle muestra referencia, método, dirección, MRW, teléfono, cédula y monto
+
+Clientes:
+- lista agregados de pedidos, unidades y gasto
+- detalle muestra correo, teléfono del pedido más reciente, botón WhatsApp, cuenta, resumen e historial
+
+Pagos manuales:
+- se crean con estado pending_verification
+- panel muestra contador de pagos pendientes
+- no existe notificación externa por correo/WhatsApp automática
+- admin debe revisar y marcar pagado manualmente
+
+Acción markOrderPaid:
+- exige con sesión un usuario admin
+- recibe id
+- llama updateOrderStatus(id, "paid")
+- revalida /admin
+
+Mejoras pendientes:
+- impedir estados inválidos
+- registrar administrador aprobador y fecha
+- validar que el pago manual tenga referencia
+- enviar notificación al cliente al confirmarse
+- enviar alerta al admin al crear un pago pendiente
+
+========================================
+14. COMPONENTES DE AUTENTICACIÓN
+========================================
+AuthForm:
+- maneja login/register
+- usa useActionState
+- muestra errores y éxito
+- redirige via server action
+
+Header:
+- usa sesión inicial desde servidor dentro de Suspense
+- después consulta /api/auth/session para actualizar estado
+- cliente muestra Hola, {primerNombre} o Iniciar sesión
+- admins van a /admin
+- clientes van a /account
+- mobile menu mantiene estados equivalentes
+
+Api session:
+- withSession devuelve name, email y role
+- Cache-Control no-store, max-age=0
+
+========================================
+15. TASA DE INVENTARIO
+========================================
+PRODUCT.priceUsd = 49.99
+PRODUCT.totalUnits = 100
+PRODUCT.maxPerOrder = 3
+
+Estados activos que consumen inventario:
+- reserved
+- pending
+- pending_verification
+- paid
+
+Ordenamiento number:
+- sold + 1
+- puede asignar 1/100 hasta 100/100
+
+Reserva Stripe:
+- reserved
+- reservationExpiresAt 30 minutos
+- getInventory expira reserved vencidos
+- createOrder expira reserved vencidos
+
+========================================
+16. TESTS EXISTENTES
+========================================
+Unitarias:
+- tests/unit/auth.test.ts
+- tests/unit/format.test.ts
+- tests/unit/password.test.ts
+- tests/unit/rate-limit.test.ts
+- tests/unit/users-role.test.ts
+- tests/unit/validate.test.ts
+
+Componentes:
+- tests/components/auth-form.test.tsx
+- tests/components/checkout-form.test.tsx
+- tests/components/admin-dashboard-view.test.tsx
+
+Integración:
+- tests/integration/actions.test.ts
+- tests/integration/orders.test.ts
+- tests/integration/users.test.ts
+- tests/integration/rls.test.ts
+
+E2E:
+- e2e/admin.spec.ts
+- e2e/auth.spec.ts
+- e2e/api.spec.ts
+- e2e/checkout.spec.ts
+- e2e/newsletter.spec.ts
+- e2e/helpers/db.ts
+
+Estado verificado:
+- build: aprobado
+- ESLint crítico: aprobado
+- pruebas checkout + admin: 9 de 9 aprobadas
+- suite completa local: no pudo terminar porque PostgreSQL 5433 no estaba activo
+- resultado suite previo: 39 pruebas aprobadas, 52 fallidas por conexión local; fallos mayormente infraestructura, no pruebas unitarias conocidas
+- Docker Desktop no estaba activo al intentar iniciar PostgreSQL
+
+========================================
+17. MIGRACIONES PRISMA
+========================================
+Directorio prisma/migrations contiene migraciones numeradas por fecha.
+Rutas a conservar y revisar:
+- init
+- add role
+- row level security
+- stripe checkout
+- otras migraciones posteriores
+
+Comando de producción recomendado:
+- npx prisma migrate deploy
+- npx prisma generate
+
+========================================
+18. SECRETOS Y RIESGOS ANTES DE LANZAMIENTO
+========================================
+Riesgos críticos detectados:
+1. Había secretos reales en archivos locales, incluyendo credenciales de Neon, OAuth, Stripe y Resend.
+2. google-auth-debug.log podía registrar token exchange y perfiles completos.
+3. El archivo está ignorado por .gitignore, pero las credenciales usadas deben rotarse.
+4. AUTH_SECRET tenía fallback inseguro dev-secret-change-me.
+5. Stripe estaba en modo test.
+6. NEXT_PUBLIC_SITE_URL y GOOGLE_REDIRECT_URI apuntaban a localhost.
+7. Google OAuth no validaba explícitamente email_verified.
+8. State OAuth no estaba ligado a cookie/nonce aleatorio.
+9. Callback OAuth registraba datos sensibles en archivo/log.
+10. Registro no comprobaba response.ok de Resend.
+11. Rate limiting es memoria por proceso y no sirve bien en Vercel serverless.
+12. Región puede ser manipulada por cabecera x-country si el override de pruebas está activo.
+13. tasa BCV depende de scraping HTML.
+14. insert RLS permite WITH CHECK true y delega validación a app.
+15. StripeEvent no tiene políticas RLS explícitas revisadas.
+16. markOrderPaid permite convertir estados sin máquina de estados sólida.
+17. no existe notificación externa al admin ni al cliente.
+18. build fallaba por tipos incompletos en una prueba; luego se corrigió y el build pasó.
+
+Acciones mínimas:
+- rotar todas las credenciales
+- añadir AUTH_SECRET obligatoria
+- cambiar URLs y claves para producción
+- validar Google email_verified
+- corregir cookies/nonce OAuth
+- eliminar logging completo de OAuth
+- validar respuestas de Resend
+- instalar Redis/Upstash para límites reales
+- establecer dominio y webhook live
+- realizar pruebas con PostgreSQL local
+- probar RLS y Stripe con dinero real sólo en modo seguro
+
+========================================
+19. FLUJOS QUE DEBEN PROBARSE ANTES DE LANZAR
+========================================
+Registro:
+- contraseña corta
+- confirmar contraseña
+- correo inválido
+- usuario ya registrado
+- correo recibido
+- token válido
+- token expirado
+- token desconocido
+- bloqueo después de reenvíos
+
+Login:
+- usuario inexistente
+- contraseña incorrecta
+- usuario no verificado
+- usuario verificado
+- admin redirige a /admin
+- cliente redirige a /account
+- demasiados intentos
+
+OAuth:
+- código válido
+- código inválido
+- state inválido
+- usuario denegado
+- correo no disponible
+- correo no verificado
+- next válido
+- next malicioso
+- cuenta nueva
+- cuenta existente
+- usuario cambia nombre/foto
+
+Checkout venezolano:
+- región VE
+- cada método
+- datos reales visibles al seleccionar tarjeta
+- cédula inválida
+- teléfono inválido
+- agencia requerida
+- domicilio requerido
+- referencia método incorrecto
+- monto BS calculado
+- pedido creado pending_verification
+- detalle admin muestra referencia
+- WhatsApp cliente
+- inventario agotado
+
+Checkout internacional:
+- región US
+- datos dirección válidos
+- Stripe Session creada
+- éxito checkout
+- cancelación
+- expiración
+- webhook firmado
+- webhook inválido
+- replay del mismo evento
+- monto incorrecto
+- moneda incorrecta
+- pago duplicado
+- reanudación de sesión
+
+Admin:
+- cliente no puede entrar
+- admin sí puede entrar
+- lista pedidos
+- detalle cliente
+- teléfono
+- WhatsApp
+- contador pendientes
+- marcar pagado
+- impedir dobles acciones
+- logout
+
+========================================
+20. ESTRUCTURA DE PRUEBAS RECOMENDADA
+========================================
+tests/unit:
+- validadores
+- roles
+- auth
+- password
+- formatting
+- rate limit
+
+tests/integration:
+- acciones con Neon o PostgreSQL local
+- RLS
+- inventario serializable
+- creación de pedidos
+- Stripe webhook con datos mock
+- actualización admin
+
+E2E:
+- registro + verificación
+- login
+- checkout venezolano
+- checkout Stripe test mode
+- panel admin
+- WhatsApp no necesita abrirse en automatizado salvo verificar href
+
+========================================
+21. DATOS PÚBLICOS DEL NEGOCIO
+========================================
+Correo de soporte mostrado anteriormente: no está confirmado si debe seguir como contact@cydeon.com.
+Instagram: https://www.instagram.com/cydeonn/
+Número soporte WhatsApp: +58 412-1608604
+Zelle: Arroyavecesar722@gmail.com
+Beneficiario Zelle: Cesar Arroyave
+Banesco pago móvil: 0412-5285945
+Cédula bancaria: 27011858
+Cuenta Banesco: 01341203180001004224
+Binance ID: 1154363878
+
+Administrador observado: chaconjuan439@gmail.com
+Este correo aparece configurado como ADMIN_EMAILS local y puede ser administrador en producción si se conserva.
+
+========================================
+22. CAMBIOS RECIENTES REALIZADOS
+========================================
+- Se corrigió el parpadeo de sesión en Header resolviendo sesión en servidor y usando Suspense.
+- Se agregaron datos reales de Zelle, Binance, pago móvil y transferencia.
+- Checkout muestra tarjeta dinámica por método seleccionado.
+- Se agregaron validaciones HTML y servidor.
+- Se mejoró la consulta/normalización de tasa BCV.
+- Se agregó botón WhatsApp de soporte.
+- Se agregó teléfono del cliente al detalle administrativo.
+- Se agregó botón WhatsApp por cliente usando teléfono del pedido reciente.
+- Se agregó contador y alerta de pagos por verificar.
+- Se agregó protección temporal ante Neon caído en withSession.
+- Se corrigieron tipos incompletos de prueba del dashboard.
+
+========================================
+23. ESTADO ACTUAL DEL BUILD
+========================================
+Último build registrado:
+- Next.js 16.5.0 compiló correctamente
+- TypeScript terminó correctamente
+- 24 rutas generadas/analizadas
+- build finalizó con éxito
+
+Estado Git observado:
+- cambios modificados en app/layout, componentes y librerías principales
+- archivo app/api/orders/[id]/pay existe
+- .vscode aparece sin seguimiento
+- no confirmar ni subir secretos
+
+Nota: siempre ejecutar git status y git diff antes de entregar cambios.
+
+========================================
+24. INSTRUCCIONES PARA CLAUDE
+========================================
+Al continuar este proyecto:
+- responder y modificar siguiendo AGENTS.md
+- leer node_modules/next/dist/docs para APIs Next que puedan haber cambiado
+- no suponer APIs antiguas de Next.js
+- no exponer secretos reales
+- usar archivos .env.example como referencia
+- conservar español como idioma de interfaz
+- mantener arquitectura App Router
+- preservar validaciones servidor además de validaciones HTML
+- no confiar sólo en controles de frontend
+- mantener RLS y contextos de Prisma
+- no crear pagos ni confirmar cobros reales durante pruebas
+- usar Stripe test mode y bases locales
+- ejecutar lint, tests y build después de cambios
+- informar riesgos antes de modificar autenticación, Stripe o RLS
+- verificar responsive móvil y desktop
+- evitar dependencias innecesarias
+- antes de un commit, comprobar que no hay secretos, logs ni archivos .env reales
+
+FIN DEL CONTEXTO

@@ -40,6 +40,32 @@ export function CheckoutForm({
   const maxQty = Math.max(1, Math.min(PRODUCT.maxPerOrder, remaining));
   const total = quantity * PRODUCT.priceUsd;
   const totalBss = bcvUsdRate ? total * bcvUsdRate : null;
+  const paymentDetails: Record<string, { title: string; lines: string[] }> = {
+    pagomovil: {
+      title: "Pago móvil — Banesco",
+      lines: ["0412-5285945", "Cédula: 27011858", "César Arroyave"],
+    },
+    transferencia: {
+      title: "Transferencia bancaria — Banesco",
+      lines: ["0134-1203180001004224", "Cédula: 27011858", "César Arroyave"],
+    },
+    binance: {
+      title: "Binance Pay",
+      lines: ["ID: 1154363878"],
+    },
+    zelle: {
+      title: "Zelle",
+      lines: ["Arroyavecesar722@gmail.com", "César Arroyave"],
+    },
+  };
+  const selectedPayment = paymentDetails[paymentMethod];
+  const paymentReferenceRules: Record<string, { placeholder: string; pattern: string; title: string; minLength: number; maxLength: number }> = {
+    pagomovil: { placeholder: "Ej. 123456789", pattern: "[0-9]{6,20}", title: "Ingresa entre 6 y 20 dígitos", minLength: 6, maxLength: 20 },
+    transferencia: { placeholder: "Ej. 123456789", pattern: "[0-9]{6,20}", title: "Ingresa entre 6 y 20 dígitos", minLength: 6, maxLength: 20 },
+    binance: { placeholder: "ID o referencia Binance", pattern: "[A-Za-z0-9-]{6,20}", title: "ID o referencia de 6 a 20 caracteres", minLength: 6, maxLength: 20 },
+    zelle: { placeholder: "Referencia o comprobante Zelle", pattern: "[A-Za-z0-9@._+-]{6,100}", title: "Referencia o correo Zelle de al menos 6 caracteres", minLength: 6, maxLength: 100 },
+  };
+  const referenceRule = paymentReferenceRules[paymentMethod] ?? paymentReferenceRules.pagomovil;
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:px-16">
@@ -71,11 +97,11 @@ export function CheckoutForm({
                 </div>
                 <div>
                   <label htmlFor="nationalId" className={labelClass}>Cédula</label>
-                  <input id="nationalId" name="nationalId" required placeholder="V-12345678" className={inputClass} />
+                  <input id="nationalId" name="nationalId" required minLength={7} maxLength={12} pattern="[VvEe]-?[0-9]{6,9}" title="Ejemplo: V-12345678" placeholder="V-12345678" className={inputClass} />
                 </div>
                 <div>
                   <label htmlFor="phone" className={labelClass}>Teléfono / WhatsApp</label>
-                  <input id="phone" name="phone" required type="tel" placeholder="0412-1234567" className={inputClass} />
+                  <input id="phone" name="phone" required type="tel" minLength={11} maxLength={17} pattern="(\\+58|0058)?0?(412|414|416|424|426)[ -]?[0-9]{7}" title="Ejemplo: 0412-1234567" placeholder="0412-1234567" className={inputClass} />
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="email" className={labelClass}>Correo electrónico</label>
@@ -162,10 +188,10 @@ export function CheckoutForm({
             {region === "VE" ? (
               <div className="space-y-3">
                 {[
-                  ["pagomovil", "Pago móvil", "Banco genérico · Teléfono · Cédula"],
-                  ["transferencia", "Transferencia bancaria", "Banco genérico · Cuenta pendiente de actualización"],
-                  ["binance", "Binance Pay", "ID / correo genérico pendiente de actualización"],
-                  ["zelle", "Zelle", "Correo genérico pendiente de actualización"],
+                  ["pagomovil", "Pago móvil", "Banesco · 0412-5285945"],
+                  ["transferencia", "Transferencia bancaria", "Banesco · 0134-1203180001004224"],
+                  ["binance", "Binance Pay", "ID: 1154363878"],
+                  ["zelle", "Zelle", "Arroyavecesar722@gmail.com"],
                 ].map(([value, label, detail]) => (
                   <label key={value} className="flex cursor-pointer items-center gap-3 border border-goldline bg-surface px-4 py-3 transition-colors has-[:checked]:border-gold">
                     <input type="radio" name="paymentMethod" value={value} checked={paymentMethod === value} onChange={() => setPaymentMethod(value)} className="accent-[#c9a15b]" />
@@ -176,7 +202,7 @@ export function CheckoutForm({
 
                 <div>
                   <label htmlFor="paymentReference" className={labelClass}>Referencia o comprobante</label>
-                  <input id="paymentReference" name="paymentReference" required placeholder="Número de referencia, ID Binance, captura o Zelle" className={inputClass} />
+                  <input id="paymentReference" name="paymentReference" required minLength={referenceRule.minLength} maxLength={referenceRule.maxLength} pattern={referenceRule.pattern} title={referenceRule.title} placeholder={referenceRule.placeholder} className={inputClass} />
                 </div>
 
                 {totalBss && (
@@ -185,7 +211,7 @@ export function CheckoutForm({
                   </p>
                 )}
                 <p className="text-xs leading-relaxed text-gray-soft">
-                  El pedido quedará pendiente hasta verificar el comprobante. Los datos bancarios genéricos deben reemplazarse antes de recibir pagos reales.
+                  El pedido quedará pendiente hasta verificar el comprobante. Realiza el pago únicamente a los datos mostrados arriba.
                 </p>
               </div>
             ) : (
@@ -198,6 +224,19 @@ export function CheckoutForm({
                 <p className="mt-4 border border-goldline bg-gold/[0.04] px-4 py-3 text-xs leading-relaxed text-gray">
                   Pago seguro procesado por Stripe. Serás redirigido al Checkout oficial.
                 </p>
+              </div>
+            )}
+
+            {region === "VE" && selectedPayment && (
+              <div className="mt-6 rounded-lg border border-goldline bg-surface p-4 text-sm">
+                <p className="font-medium text-cream">{selectedPayment.title}</p>
+                <div className="mt-2 space-y-1">
+                  {selectedPayment.lines.map((line, index) => (
+                    <p key={index} className="text-gray-soft">
+                      {line}
+                    </p>
+                  ))}
+                </div>
               </div>
             )}
           </section>
@@ -315,10 +354,15 @@ export function CheckoutForm({
           <strong className="block text-gold-light">Edición limitada</strong>
           100 piezas numeradas
         </div>
-        <div className="border border-goldhair bg-surface px-4 py-3 text-center text-xs text-gray">
-          <strong className="block text-gold-light">Atención directa</strong>
-          Soporte por WhatsApp
-        </div>
+        <a
+          href="https://wa.me/584121608604"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="border border-goldhair bg-surface px-4 py-3 text-center text-xs text-gray transition-colors hover:border-gold"
+        >
+          <strong className="block text-gold-light">¿Dudas?</strong>
+          Contáctanos por WhatsApp
+        </a>
       </div>
 
       <p className="mt-10 text-center text-xs text-gray-soft">

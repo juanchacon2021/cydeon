@@ -69,7 +69,7 @@ export function VerifyEmailForm() {
           {pending ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
-            "Resend Verification Email"
+            "Reenviar correo de verificación"
           )}
         </button>
       </form>

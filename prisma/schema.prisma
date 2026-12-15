@@ -1,29 +1,26 @@
-// CYDEON — Prisma schema (PostgreSQL / Neon).
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL") // pooled connection (Prisma Client)
-  directUrl = env("DIRECT_URL") // direct connection (migrations)
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String?
-  image        String?
-  provider     String   @default("credentials") // "credentials" | "google"
-  role         String   @default("customer") // "customer" | "admin"
-  createdAt    DateTime @default(now())
-  emailVerified Boolean  @default(false)
-  emailVerificationToken String? @unique
+  id                       String    @id @default(cuid())
+  name                     String
+  email                    String    @unique
+  passwordHash             String?
+  image                    String?
+  provider                 String    @default("credentials")
+  createdAt                DateTime  @default(now())
+  role                     String    @default("customer")
+  emailVerified            Boolean   @default(false)
+  emailVerificationToken   String?   @unique
   emailVerificationExpires DateTime?
-
-  orders Order[]
+  orders                   Order[]
 }
 
 model Subscriber {
@@ -33,39 +30,48 @@ model Subscriber {
 }
 
 model Order {
-  id                       String    @id @default(cuid())
-  number                   Int       // first assigned number of the piece (e.g. 28 -> "028/100")
-  quantity                 Int       @default(1)
-  name                     String
-  email                    String
-  country                  String
-  address                  String
-  city                     String
-  postalCode               String
-  paymentMethod            String
-  status                   String    @default("reserved")
-  amountUsd                Float
-  currency                 String    @default("usd")
-  reservationExpiresAt     DateTime?
-  stripeCheckoutSessionId  String?   @unique
-  stripePaymentIntentId    String?   @unique
-  createdAt                DateTime  @default(now())
-  updatedAt                DateTime  @updatedAt
-  paidAt                   DateTime?
-  userId                   String?
-  user                     User?     @relation(fields: [userId], references: [id])
+  id                      String    @id @default(cuid())
+  number                  Int
+  quantity                Int       @default(1)
+  name                    String
+  email                   String
+  country                 String
+  address                 String
+  city                    String
+  postalCode              String
+  paymentMethod           String
+  status                  String    @default("reserved")
+  amountUsd               Float
+  createdAt               DateTime  @default(now())
+  userId                  String?
+  currency                String    @default("usd")
+  reservationExpiresAt    DateTime?
+  stripeCheckoutSessionId String?   @unique
+  stripePaymentIntentId   String?   @unique
+  updatedAt               DateTime  @default(now()) @updatedAt
+  paidAt                  DateTime?
+  paymentReference        String?
+  bcvUsdRate              Float?
+  amountVes               Float?
+  shippingMethod          String?
+  shippingAgency          String?
+  shippingState           String?
+  shippingMunicipality    String?
+  shippingAddress         String?
+  shippingReference       String?
+  nationalId              String?
+  phone                   String?
+  user                    User?     @relation(fields: [userId], references: [id])
+  units                   EditionUnit[]
+}
 
-  paymentReference         String?
-  bcvUsdRate               Float?
-  amountVes                Float?
-  shippingMethod           String?
-  shippingAgency           String?
-  shippingState            String?
-  shippingMunicipality     String?
-  shippingAddress          String?
-  shippingReference        String?
-  nationalId               String?
-  phone                    String?
+/// One row per physical cap. A number can only belong to one order at a time.
+model EditionUnit {
+  number  Int     @id
+  orderId String?
+  order   Order?  @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
 }
 
 model StripeEvent {

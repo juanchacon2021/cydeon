@@ -5,13 +5,35 @@ import userEvent from "@testing-library/user-event";
 import { AdminDashboardView } from "@/components/admin-dashboard-view";
 
 const markOrderPaidMock = vi.fn();
+const rejectOrderMock = vi.fn();
 vi.mock("@/lib/actions", () => ({
   markOrderPaid: (...args: unknown[]) => markOrderPaidMock(...args),
+  rejectOrder: (...args: unknown[]) => rejectOrderMock(...args),
 }));
 
 const inventory = { remaining: 98, sold: 2, total: 100 };
+const baseOrderFields = {
+  amountVes: null,
+  paymentMethod: "card",
+  paymentReference: null,
+  country: "United States",
+  address: "123 Test Ave",
+  city: "Miami",
+  postalCode: "33101",
+  shippingMethod: null,
+  shippingAgency: null,
+  shippingState: null,
+  shippingMunicipality: null,
+  shippingAddress: null,
+  shippingReference: null,
+  nationalId: null,
+  phone: null,
+  userId: "u1",
+  paidAt: null,
+};
 const orders = [
   {
+    ...baseOrderFields,
     id: "o1",
     number: 1,
     name: "Alice",
@@ -22,6 +44,7 @@ const orders = [
     createdAt: "2026-12-01T00:00:00.000Z",
   },
   {
+    ...baseOrderFields,
     id: "o2",
     number: 2,
     name: "Bob",
@@ -30,6 +53,8 @@ const orders = [
     amountUsd: 498,
     status: "paid",
     createdAt: "2026-12-02T00:00:00.000Z",
+    paidAt: "2026-12-02T12:00:00.000Z",
+    userId: null,
   },
 ];
 const subscribers = [{ id: "s1", email: "sub@example.com", createdAt: "2026-12-01T00:00:00.000Z" }];
@@ -43,6 +68,10 @@ const users = [
     units: 1,
     totalSpent: 49.99,
     createdAt: "2026-12-01T00:00:00.000Z",
+    provider: "credentials",
+    emailVerified: true,
+    phone: "+58 412-1234567",
+    orders: [],
   },
 ];
 const sales = [{ date: "2026-12-01", count: 1, revenue: 49.99 }];
@@ -90,7 +119,7 @@ describe("AdminDashboardView", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeInTheDocument();
-    expect(within(dialog).getByText(/confirmar pago/i)).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: /confirmar pago/i })).toBeInTheDocument();
     expect(within(dialog).getByText("Alice")).toBeInTheDocument();
   });
 
@@ -100,5 +129,20 @@ describe("AdminDashboardView", () => {
     await userEvent.click(screen.getByRole("button", { name: /cancelar/i }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("offers reject only for manual payments awaiting verification", async () => {
+    render(
+      <AdminDashboardView
+        inventory={inventory}
+        orders={[orders[0], { ...orders[0], id: "o3", number: 3, status: "pending_verification" }]}
+        subscribers={subscribers}
+        users={users}
+        sales={sales}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /rechazar/i }));
+
+    expect(within(screen.getByRole("dialog")).getByText("#003")).toBeInTheDocument();
   });
 });

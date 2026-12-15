@@ -16,9 +16,15 @@ const NAV = [
 
 type SessionUser = { name: string; email: string; role: string };
 
-export function SiteHeader() {
+export function SiteHeader({
+	initialUser = null,
+	loading = false,
+}: {
+	initialUser?: SessionUser | null;
+	loading?: boolean;
+}) {
 	const [open, setOpen] = useState(false);
-	const [user, setUser] = useState<SessionUser | null>(null);
+	const [user, setUser] = useState<SessionUser | null>(initialUser);
 
 	useEffect(() => {
 		let active = true;
@@ -72,7 +78,9 @@ export function SiteHeader() {
 
 				{/* Actions */}
 				<div className="flex items-center gap-4 sm:gap-5">
-					{user ? (
+					{loading ? (
+						<div className="hidden h-9 w-36 md:block" aria-label="Cargando sesión" />
+					) : user ? (
 						<>
 							<Link
 								href={accountHref}
@@ -150,7 +158,7 @@ export function SiteHeader() {
 								{item.label}
 							</a>
 						))}
-						{user ? (
+						{loading ? null : user ? (
 							<>
 								<Link
 									href={accountHref}

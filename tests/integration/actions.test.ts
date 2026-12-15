@@ -22,7 +22,7 @@ vi.mock("next/headers", () => ({
   cookies: (...args: unknown[]) => cookiesMock(...args),
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), io: async () => {} }));
 vi.mock("@/lib/stripe", () => ({
   createCheckoutSession: vi.fn(async () => ({
     id: "cs_test_mock",
@@ -74,6 +74,10 @@ function orderFields(overrides: Record<string, string> = {}) {
 const originalAdmin = process.env.ADMIN_EMAILS;
 
 beforeEach(async () => {
+  // Don't depend on the developer's .env, and never send real email.
+  process.env.CYDEON_TEST_COUNTRY = "US";
+  process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
+  delete process.env.RESEND_API_KEY;
   await resetDb();
   redirectMock.mockReset();
   revalidateMock.mockReset();
@@ -143,7 +147,7 @@ describe("register", () => {
       formData({ name: "Jane", email, password: "password123", confirm: "password123" }),
     );
     expect(second.status).toBe("error");
-    expect(second.message).toContain("already exists");
+    expect(second.message).toContain("Ya existe");
   });
 });
 
@@ -192,7 +196,7 @@ describe("login", () => {
 
     const res = await login({}, formData({ email, password: "password123" }));
     expect(res.status).toBe("error");
-    expect(res.message).toContain("verify");
+    expect(res.message).toContain("verifica");
     expect(redirectMock).not.toHaveBeenCalled();
   });
 
@@ -226,7 +230,7 @@ describe("resendVerification", () => {
     await db.user.create({ data: { name: "X", email, emailVerified: true } });
     const res = await resendVerification({}, formData({ email }));
     expect(res.status).toBe("success");
-    expect(res.message).toContain("already verified");
+    expect(res.message).toContain("ya está verificado");
   });
 
   it("issues a new token for an unverified user", async () => {
@@ -245,7 +249,7 @@ describe("placeOrder", () => {
     noSession();
     const res = await placeOrder({}, formData(orderFields()));
     expect(res.status).toBe("error");
-    expect(res.message).toContain("sign in");
+    expect(res.message).toContain("inicia sesión");
   });
 
   it("rejects admins", async () => {
@@ -257,7 +261,7 @@ describe("placeOrder", () => {
 
     const res = await placeOrder({}, formData(orderFields()));
     expect(res.status).toBe("error");
-    expect(res.message).toContain("Admins");
+    expect(res.message).toContain("administradores");
   });
 
   it("rejects unverified users", async () => {
@@ -268,7 +272,7 @@ describe("placeOrder", () => {
 
     const res = await placeOrder({}, formData(orderFields()));
     expect(res.status).toBe("error");
-    expect(res.message).toContain("verify");
+    expect(res.message).toContain("verifica");
   });
 
   it("creates an order and redirects to its confirmation page", async () => {
@@ -294,25 +298,27 @@ describe("placeOrder", () => {
     });
     sessionAs(user.id);
 
-    // 34 × 3 = 102 units, over the 100-unit cap.
-    await db.order.createMany({
-      data: Array.from({ length: 34 }, (_, i) => ({
-        number: i + 1,
-        quantity: 3,
+    // Stock is tracked per unit: give all of them to one paid order.
+    const holder = await db.order.create({
+      data: {
+        number: 1,
+        quantity: PRODUCT.totalUnits,
         name: "x",
-        email: `x${i}@t.dev`,
+        email: "x@t.dev",
         country: "US",
         address: "a",
         city: "c",
         postalCode: "1",
         paymentMethod: "card",
-        amountUsd: 3 * PRODUCT.priceUsd,
-      })),
+        amountUsd: PRODUCT.totalUnits * PRODUCT.priceUsd,
+        status: "paid",
+      },
     });
+    await db.editionUnit.updateMany({ data: { orderId: holder.id } });
 
     const res = await placeOrder({}, formData(orderFields({ email: user.email })));
     expect(res.status).toBe("error");
-    expect(res.message).toContain("sold out");
+    expect(res.message).toContain("agotado");
   });
 });
 
@@ -333,7 +339,7 @@ describe("subscribe", () => {
     await subscribe({}, formData({ email }));
     const res = await subscribe({}, formData({ email }));
     expect(res.status).toBe("success");
-    expect(res.message).toContain("already");
+    expect(res.message).toContain("Ya estás");
   });
 });
 

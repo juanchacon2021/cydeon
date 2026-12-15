@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
  * Order matters: children (orders) before parents (users).
  */
 export async function resetDb(): Promise<void> {
+  await db.editionUnit.updateMany({ data: { orderId: null } });
   await db.order.deleteMany();
   await db.subscriber.deleteMany();
   await db.user.deleteMany();

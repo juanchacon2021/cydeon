@@ -18,6 +18,7 @@ export async function AdminDashboard() {
       orders={orders.map((order) => ({
         ...order,
         createdAt: order.createdAt.toISOString(),
+        paidAt: order.paidAt ? order.paidAt.toISOString() : null,
       }))}
       subscribers={subscribers.map((subscriber) => ({
         ...subscriber,
@@ -26,6 +27,10 @@ export async function AdminDashboard() {
       users={users.map((user) => ({
         ...user,
         createdAt: user.createdAt.toISOString(),
+        orders: user.orders.map((order) => ({
+          ...order,
+          createdAt: order.createdAt.toISOString(),
+        })),
       }))}
       sales={sales}
     />

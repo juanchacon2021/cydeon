@@ -79,6 +79,8 @@ describe("users (integration)", () => {
     const user = await findOrCreateGoogleUser({ name: "Existing", email });
     expect(user.role).toBe("admin");
     expect(user.emailVerified).toBe(true);
+    // The password set by whoever never verified the address is discarded.
+    expect(user.passwordHash).toBeNull();
   });
 
   it("sets, then verifies an email token", async () => {
@@ -125,7 +127,8 @@ describe("users (integration)", () => {
     expect(row).toBeDefined();
     expect(row?.orderCount).toBe(2);
     expect(row?.units).toBe(3);
-    expect(row?.totalSpent).toBe(747);
+    // Only the paid order counts as money spent.
+    expect(row?.totalSpent).toBe(498);
   });
 
   it("syncUserRole updates the stored role", async () => {

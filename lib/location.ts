@@ -4,7 +4,8 @@ export type CustomerRegion = "VE" | "US";
 
 export async function getClientCountry(): Promise<string> {
   const testCountry = process.env.CYDEON_TEST_COUNTRY?.trim().toUpperCase();
-  if (testCountry === "VE" || testCountry === "US") return testCountry;
+  const isLive = process.env.VERCEL_ENV === "production";
+  if (!isLive && (testCountry === "VE" || testCountry === "US")) return testCountry;
 
   const incomingHeaders = await headers();
   return (
@@ -35,7 +36,10 @@ export async function getBcvUsdRate(): Promise<number | null> {
     const dolarMatch = html.match(/id=["']dolar["'][\s\S]*?<strong[^>]*>([\d.,]+)<\/strong>/i);
     if (!dolarMatch) return null;
 
-    const normalized = dolarMatch[1].replace(/\./g, "").replace(",", ".");
+    const raw = dolarMatch[1].replace(/\s|&nbsp;/gi, "").trim();
+    const normalized = raw.includes(",")
+      ? raw.replace(/\./g, "").replace(",", ".")
+      : raw.replace(".", ".");
     const rate = Number(normalized);
     return Number.isFinite(rate) && rate > 0 ? rate : null;
   } catch {

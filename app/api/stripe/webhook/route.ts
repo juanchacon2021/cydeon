@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
       eventId: event.id,
       eventType: event.type,
       orderId,
+      sessionId: session.id,
       status: event.type === "checkout.session.expired" ? "expired" : "cancelled",
     });
     return NextResponse.json({ received: true });
