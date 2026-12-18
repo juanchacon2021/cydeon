@@ -1,10 +1,10 @@
 // Server-only data access for orders (backed by Prisma).
 
 import type { Prisma } from "@prisma/client";
+import { io } from "next/cache";
 import { db, withTransaction } from "./db";
 import { PRODUCT } from "./config";
 import { runWithContext, SERVICE_CONTEXT, ADMIN_CONTEXT } from "./request-context";
-import { io } from "next/cache";
 
 const ACTIVE = ["reserved", "pending", "pending_verification", "paid"];
 const RELEASED = ["expired", "cancelled", "refund_required"];
@@ -81,7 +81,9 @@ function claimUnits(tx: Prisma.TransactionClient, numbers: number[], orderId: st
 }
 
 export async function getInventory(): Promise<Inventory> {
+  // Live stock: must run at request time, never during prerendering.
   await io();
+
   // Public info: counts only (service context bypasses RLS).
   const { sold, next } = await runWithContext(SERVICE_CONTEXT, () =>
     withTransaction(async (tx) => {
