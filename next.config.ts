@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // Ship the extra BCV certificate with the serverless functions.
+  outputFileTracingIncludes: { "/**": ["./certs/**/*"] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
