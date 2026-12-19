@@ -145,4 +145,39 @@ describe("AdminDashboardView", () => {
 
     expect(within(screen.getByRole("dialog")).getByText("#003")).toBeInTheDocument();
   });
+
+  it("links the customer's phone to WhatsApp from the order detail", async () => {
+    render(
+      <AdminDashboardView
+        inventory={inventory}
+        orders={[{ ...orders[0], id: "o9", name: "Esteban Salazar", phone: "0412-0754296", status: "pending_verification" }]}
+        subscribers={subscribers}
+        users={users}
+        sales={sales}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /ver detalle/i }));
+
+    const link = within(screen.getByRole("dialog")).getByRole("link", { name: /whatsapp/i });
+    const url = new URL(link.getAttribute("href") ?? "");
+    expect(url.origin + url.pathname).toBe("https://wa.me/584120754296");
+    expect(url.searchParams.get("text")).toContain("Esteban");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
+  it("filters orders by search text and status", async () => {
+    renderDashboard();
+    await userEvent.type(screen.getByRole("textbox", { name: /buscar pedidos/i }), "bob");
+    expect(screen.queryByText("alice@example.com")).not.toBeInTheDocument();
+    expect(screen.getByText("bob@example.com")).toBeInTheDocument();
+    await userEvent.clear(screen.getByRole("textbox", { name: /buscar pedidos/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^pagados$/i }));
+    expect(screen.queryByText("alice@example.com")).not.toBeInTheDocument();
+  });
+
+  it("switches the sales chart to revenue", async () => {
+    renderDashboard();
+    await userEvent.click(screen.getByRole("button", { name: /ingresos/i }));
+    expect(screen.getByRole("button", { name: /ingresos/i })).toHaveAttribute("aria-pressed", "true");
+  });
 });
