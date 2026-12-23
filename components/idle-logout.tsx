@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const IDLE_MS = 5 * 60 * 1000; // sign out after 5 minutes without activity
@@ -30,7 +30,7 @@ function writeLastActivity(time: number) {
  * between tabs through localStorage, and the clock is checked against Date.now()
  * so it still works after the computer sleeps.
  */
-export function IdleLogout() {
+function IdleLogoutInner() {
   const pathname = usePathname();
   const [loggedIn, setLoggedIn] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
@@ -132,5 +132,15 @@ export function IdleLogout() {
         Seguir conectado
       </button>
     </div>
+  );
+}
+
+// usePathname() needs a Suspense boundary under Cache Components, so it lives here
+// and app/layout.tsx can render <IdleLogout /> directly.
+export function IdleLogout() {
+  return (
+    <Suspense fallback={null}>
+      <IdleLogoutInner />
+    </Suspense>
   );
 }
