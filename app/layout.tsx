@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Inter } from "next/font/google";
 import { CookieConsent } from "@/components/cookie-consent";
 import "./globals.css";
 import { IdleLogout } from "@/components/idle-logout";
+import { siteMetadata } from "@/lib/seo";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
