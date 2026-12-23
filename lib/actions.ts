@@ -438,7 +438,10 @@ export async function placeOrder(
 
       await attachStripeCheckoutSession(order.id, session.id);
       checkoutUrl = session.url;
-    } catch {
+    } catch (error) {
+      // Stripe masks keys in its messages, so this is safe to log.
+      const detail = error as { type?: string; code?: string; message?: string };
+      console.error("[stripe] could not start checkout", detail.type ?? "", detail.code ?? "", detail.message ?? error);
       // Release the units now so retries don't pile up reservations.
       await updateOrderStatus(order.id, "cancelled");
       return {
