@@ -36,7 +36,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
 }
 
 ::selection {
@@ -172,6 +171,15 @@ body {
 
 .reveal-right {
   transform: translateX(32px);
+}
+
+/* On phones a sideways start offset sticks out of the screen and creates a
+   horizontal scrollbar, so those reveals rise from below instead. */
+@media (max-width: 1023px) {
+  .reveal-left,
+  .reveal-right {
+    transform: translateY(16px);
+  }
 }
 
 .reveal-scale {
@@ -346,4 +354,10 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-gold-dark);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
 }
