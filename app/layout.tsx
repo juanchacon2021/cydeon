@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { CookieConsent } from "@/components/cookie-consent";
 import "./globals.css";
+import { IdleLogout } from "@/components/idle-logout";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -43,6 +44,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-black text-cream">
         {children}
+        <IdleLogout />
         <CookieConsent />
       </body>
     </html>
