@@ -17,6 +17,7 @@ import {
 import { hashPassword, verifyPassword } from "./password";
 import { PRODUCT } from "./config";
 import { randomBytes } from "node:crypto";
+import { verificationEmail } from "./email-templates";
 import {
   isValidEmail,
   isValidNationalId,
@@ -98,7 +99,7 @@ export async function subscribe(
 const EMAIL_FAILED = "No pudimos enviar el correo de verificación. Intenta reenviarlo en unos minutos.";
 
 /** Returns false when the email could not be sent. */
-async function sendVerificationEmail(email: string, token: string): Promise<boolean> {
+async function sendVerificationEmail(email: string, token: string, name?: string | null): Promise<boolean> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const verificationUrl = `${base}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
 
@@ -112,6 +113,8 @@ async function sendVerificationEmail(email: string, token: string): Promise<bool
     return true;
   }
 
+  const content = verificationEmail({ name, url: verificationUrl, siteUrl: base });
+
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -122,8 +125,9 @@ async function sendVerificationEmail(email: string, token: string): Promise<bool
       body: JSON.stringify({
         from: process.env.RESEND_FROM_EMAIL ?? "CYDEON <onboarding@resend.dev>",
         to: [email],
-        subject: "Verifica tu cuenta de CYDEON",
-        html: `<p>Bienvenido a CYDEON.</p><p><a href="${verificationUrl}">Verificar mi correo</a></p><p>Este enlace expira en 24 horas.</p>`,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
       }),
     });
     if (!response.ok) console.error("[resend] send failed", response.status);
@@ -166,7 +170,7 @@ export async function resendVerification(
 
   const token = randomBytes(32).toString("hex");
   await setEmailVerificationToken(user.id, token);
-  if (!(await sendVerificationEmail(email, token))) {
+  if (!(await sendVerificationEmail(email, token, user.name))) {
     return { status: "error", message: EMAIL_FAILED };
   }
 
@@ -211,7 +215,7 @@ export async function register(
   const user = await createCredentialsUser({ name, email, passwordHash });
   const token = randomBytes(32).toString("hex");
   await setEmailVerificationToken(user.id, token);
-  if (!(await sendVerificationEmail(email, token))) {
+  if (!(await sendVerificationEmail(email, token, name))) {
     return { status: "error", message: `Tu cuenta fue creada. ${EMAIL_FAILED}` };
   }
 
