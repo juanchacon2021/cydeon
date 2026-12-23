@@ -104,7 +104,10 @@ async function sendVerificationEmail(email: string, token: string): Promise<bool
 
   if (!process.env.RESEND_API_KEY) {
     // Outside production there is nothing to send: print the link instead.
-    if (process.env.NODE_ENV === "production") return false;
+    if (process.env.NODE_ENV === "production") {
+      console.error("[resend] RESEND_API_KEY is not set");
+      return false;
+    }
     console.log(`[CYDEON] Enlace de verificación de correo para ${email}: ${verificationUrl}`);
     return true;
   }
