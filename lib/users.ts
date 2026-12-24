@@ -127,7 +127,8 @@ export async function getUsersWithStats() {
     id: user.id,
     name: user.name,
     email: user.email,
-    role: user.role,
+    // ADMIN_EMAILS is the source of truth; the stored role is only synced at login.
+    role: roleForEmail(user.email),
     provider: user.provider,
     emailVerified: user.emailVerified,
     createdAt: user.createdAt,

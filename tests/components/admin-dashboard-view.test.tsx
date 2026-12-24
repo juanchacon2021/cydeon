@@ -180,4 +180,19 @@ describe("AdminDashboardView", () => {
     await userEvent.click(screen.getByRole("button", { name: /ingresos/i }));
     expect(screen.getByRole("button", { name: /ingresos/i })).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("keeps admins out of the customer list and counts", async () => {
+    render(
+      <AdminDashboardView
+        inventory={inventory}
+        orders={orders}
+        subscribers={subscribers}
+        users={[...users, { ...users[0], id: "u9", name: "Jefe Admin", email: "boss@example.com", role: "admin" }]}
+        sales={sales}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /clientes \(1\)/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /clientes/i }));
+    expect(screen.queryByText("Jefe Admin")).not.toBeInTheDocument();
+  });
 });

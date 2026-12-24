@@ -567,7 +567,9 @@ const FILTERS: Array<[StatusFilter, string]> = [
   ["closed", "Cerrados"],
 ];
 
-export function AdminDashboardView({ inventory, orders, subscribers, users, sales }: Props) {
+export function AdminDashboardView({ inventory, orders, subscribers, users: allUsers, sales }: Props) {
+  // Admins cannot buy, so they are not customers: keep them out of every customer figure.
+  const users = useMemo(() => allUsers.filter((user) => user.role !== "admin"), [allUsers]);
   const [tab, setTab] = useState<"orders" | "customers" | "subscribers">("orders");
   const [confirmOrder, setConfirmOrder] = useState<AdminOrder | null>(null);
   const [rejectingOrder, setRejectingOrder] = useState<AdminOrder | null>(null);
